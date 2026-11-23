@@ -445,7 +445,8 @@ public abstract class KARaceIngTestBase {
      * Conservative answers for all dialogs of the Feature CPRs not scripted by the test: a new artefact gets the
      * features of the element it overlaps with or the feature of its containing element, artefacts of removed
      * features are kept and mapped to the parent feature, features without realisation are kept. (The overlap
-     * CPRs ask nothing: they create 1:1 counterparts and notify the owners of other overlapping artefacts.)
+     * CPRs ask nothing: they create 1:1 counterparts and notify the owners of other overlapping artefacts.) A
+     * constraint that names a removed feature is deleted.
      */
     /** Answers all matching dialogs with the first choice that starts with the given prefix. */
     protected void answerAlwaysStartingWith(String choicePrefix, String... messageFragments) {
@@ -460,6 +461,8 @@ public abstract class KARaceIngTestBase {
         answerAlways("Feature of the containing element", "[FCPR] The new");
         answerAlwaysStartingWith("Keep artefact and map it to", "[FCPR] The feature", "was removed");
         answerAlways("Keep feature", "[FCPR] The feature", "has no realisation");
+        // a constraint that names a removed feature is deleted (the Variability Engineer could also replace the feature)
+        answerAlways("Delete constraint", "[Constraint] The feature", "was removed");
     }
 
     // ------------------------------------------------------------------ notifications

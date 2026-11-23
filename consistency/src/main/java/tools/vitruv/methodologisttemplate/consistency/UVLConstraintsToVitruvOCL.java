@@ -47,8 +47,10 @@ import org.eclipse.emf.ecore.resource.Resource;
  *
  * <h2>Use in the V-SUM</h2>
  * The constraint CPRs ({@code karaceing/constraints/FeatureConstraintsToVOCL.reactions}) call
- * {@link #writeToConstraintStore(EObject)} whenever a constraint is added or removed, and
- * {@link #constraintsReferringTo(EObject, EObject)} when a feature is removed (its constraints are deleted).
+ * {@link #writeToConstraintStore(EObject)} whenever a constraint is added, removed or changed. When a feature is
+ * removed, they use {@link #constraintsReferringTo(EObject, EObject)} and {@link #featuresNamedBelow(EObject, EObject)}
+ * to find the constraints that name it, and {@link #replaceFeature(EObject, EObject, EObject)} if the Variability
+ * Engineer replaces the removed feature in a constraint instead of deleting the constraint.
  */
 public final class UVLConstraintsToVitruvOCL {
 
@@ -275,29 +277,98 @@ public final class UVLConstraintsToVitruvOCL {
     public static String describe(List<? extends EObject> constraints) {
         List<String> parts = new ArrayList<>();
         for (EObject c : constraints) {
-            Object formula = getOptional(c, MM.CONSTRAINT_FORMULA);
-            String name = constraintName(c);
-            parts.add((name == null ? "unnamed constraint" : name) + (formula instanceof EObject f ? " (" + uvlText(f) + ")" : ""));
+            parts.add(describe(c));
         }
         return String.join(", ", parts);
     }
 
+    /** "C039 (BackfireProtection <=> Hydrogen & Combustion)": name and formula of the constraint. */
+    public static String describe(EObject constraint) {
+        Object formula = getOptional(constraint, MM.CONSTRAINT_FORMULA);
+        return nameOf(constraint) + (formula instanceof EObject f ? " (" + uvlText(f) + ")" : "");
+    }
+
+    /** The name of the constraint ({@code Constraint.name}), or "unnamed constraint". */
+    public static String nameOf(EObject constraint) {
+        String name = constraintName(constraint);
+        return name == null ? "unnamed constraint" : name;
+    }
+
+    /**
+     * The features that the constraint names and that are the given feature or below it, each once, in the order of
+     * their first reference. For a removed feature: the features of the removed subtree that the constraint names.
+     */
+    public static List<EObject> featuresNamedBelow(EObject constraint, EObject feature) {
+        Set<EObject> result = new LinkedHashSet<>();
+        for (EObject reference : referencesOf(constraint)) {
+            Object target = getOptional(reference, MM.REFERENCE_FEATURE);
+            if (target instanceof EObject t && isSameOrBelow(t, feature)) {
+                result.add(t);
+            }
+        }
+        return new ArrayList<>(result);
+    }
+
+    /**
+     * Replaces every reference of the constraint to {@code oldFeature} (in a {@code Reference}, {@code TermReference}
+     * or {@code Function}) by a reference to {@code newFeature}.
+     *
+     * @return the number of replaced references
+     */
+    public static int replaceFeature(EObject constraint, EObject oldFeature, EObject newFeature) {
+        int replaced = 0;
+        for (EObject reference : referencesOf(constraint)) {
+            EStructuralFeature f = reference.eClass().getEStructuralFeature(MM.REFERENCE_FEATURE);
+            if (f != null && reference.eGet(f) == oldFeature) {
+                reference.eSet(f, newFeature);
+                replaced++;
+            }
+        }
+        return replaced;
+    }
+
+    /** "Handbrake, EPB": the names of the features. */
+    public static String names(List<? extends EObject> features) {
+        List<String> names = new ArrayList<>();
+        for (EObject f : features) {
+            Object name = getOptional(f, MM.FEATURE_NAME);
+            names.add(name == null ? "unnamed feature" : name.toString());
+        }
+        return String.join(", ", names);
+    }
+
     /** true if the element, or an element below it, refers to the feature or to a feature below it. */
     private static boolean refersTo(EObject element, EObject feature) {
-        if (is(element, "Reference") || is(element, "TermReference") || is(element, "Function")) {
-            Object target = getOptional(element, MM.REFERENCE_FEATURE);
+        List<EObject> references = new ArrayList<>();
+        collectReferences(element, references);
+        for (EObject reference : references) {
+            Object target = getOptional(reference, MM.REFERENCE_FEATURE);
             if (target instanceof EObject t && isSameOrBelow(t, feature)) {
                 return true;
             }
         }
+        return false;
+    }
+
+    /** The Reference, TermReference and Function elements in the formula of the constraint. */
+    private static List<EObject> referencesOf(EObject constraint) {
+        List<EObject> references = new ArrayList<>();
+        Object formula = getOptional(constraint, MM.CONSTRAINT_FORMULA);
+        if (formula instanceof EObject f) {
+            collectReferences(f, references);
+        }
+        return references;
+    }
+
+    private static void collectReferences(EObject element, List<EObject> out) {
+        if (is(element, "Reference") || is(element, "TermReference") || is(element, "Function")) {
+            out.add(element);
+        }
         for (String name : List.of(MM.BINARY_OPERANDS, MM.UNARY_OPERAND, MM.PARENTHESIS_TERM)) {
             for (EObject child : asObjects(getOptional(element, name))) {
-                if (refersTo(child, feature)) {
-                    return true;
-                }
+                collectReferences(child, out);
             }
         }
-        return false;
     }
 
     private static boolean isSameOrBelow(EObject candidate, EObject ancestor) {

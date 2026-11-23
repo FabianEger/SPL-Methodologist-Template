@@ -148,7 +148,7 @@ public final class ConstraintStore {
     }
 
     /** The block of the invariant {@code id} (comment lines and invariant) in feature_constraints.ocl, or null. */
-    private String invariant(String id) {
+    public String invariant(String id) {
         Matcher m = Pattern.compile("(?m)^-- " + Pattern.quote(id) + " \\([^)]*\\): .*\\n(?:--.*\\n)*context [^\\n]* inv " + Pattern.quote(id)
                 + ":\\n(?:[^\\n]+\\n)*").matcher(read(crossTree()));
         return m.find() ? m.group() : null;

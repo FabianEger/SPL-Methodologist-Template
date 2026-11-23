@@ -21,7 +21,8 @@ vsum/src/test/resources/initialstate      initial state as a persisted VSUM: 13 
                                           correspondences.correspondence)
 vsum/src/test/java/.../karaceing          InitialStateLoader, KARaceIngTestBase, InitialStateTest, Scenario1Test ... Scenario6Test,
                                           ReportScenarioTest (R1-R10), FeatureModelConstraints(Test) (VitruvOCL)
-  constraints/                 constraint CPRs (2026-11-23, hand-written): constraints of removed features are deleted,
+  constraints/                 constraint CPRs (2026-11-23, hand-written): the Variability Engineer deletes or changes
+                               the constraints of removed features,
                                feature_constraints.ocl is generated again when constraints change
 consistency/src/main/java/.../consistency UVLConstraintsToVitruvOCL: UVL constraints -> VitruvOCL invariants
 consistency/src/main/constraints/.../karaceing   VitruvOCL constraints: feature_tree.ocl (tree structure, generic),
@@ -253,7 +254,7 @@ from the initial state, scripts the dialog answers by message text, performs the
 to the inconsistency and asserts that the reactions resolved it (artefacts, correspondences,
 configuration features). Dialogs that a test does not script are answered conservatively by
 `answerRemainingDialogsWithDefaults()` (ignore overlaps, keep counterparts / artefacts / features,
-no new feature).
+no new feature, delete a constraint that names a removed feature).
 
 | Class | Instances |
 |---|---|
@@ -263,6 +264,7 @@ no new feature).
 | `Scenario4Test` | 4.1-A upright mass reduction, 4.1-B tank integration, 4.2-A backfire protection, 4.2-B bracing, 4.3-A engine conversion, 4.4-A conversion, 4.4-B FS2019 |
 | `Scenario5Test` | 5.1-A ... 5.1-G removed constraints (removed from the UVL model): the variant is rejected before and no longer by the removed constraint after the removal |
 | `Scenario6Test` | 6.1-A lidar bracket, 6.1-B relays, 6.1-C ROS1, 6.1-D TS connector, 6.2-A VDC model, 6.2-B old inverter, 6.2-C BSPD test, 6.3-A backfire analysis, 6.4-A CV1 adapter |
+| `ConstraintOfRemovedFeatureTest` | constraint CPR for a removed feature: BackfireProtection is removed and the Variability Engineer deletes C039, replaces BackfireProtection by its parent feature CombustionProcess, or by HydrogenCombustion; the constraint store follows |
 | `FeatureModelConstraintsTest` | VitruvOCL: the initial state satisfies the tree structure and all cross-tree constraints; each rule detects a configuration that breaks it (see `VITRUVOCL.md`) |
 | `ReportScenarioTest` | TechReport KA-RaceIng-1 … -10: R1 vented brake disc, R2 two-piece caliper, R3 piston supplier change, R4 brake pedal material, R5 scatter shield removal, R6 integrated ABS / BOTS, R7 wear tracking, R8 intermediate tyre, R9 BOTS sensor; R10 CAD tooling disabled (out of scope) |
 
@@ -289,14 +291,22 @@ python3 addconstraints.py   # only for an initial state generated before 2026-11
 
 **Since 2026-11-23** (`consistency/.../karaceing/constraints`, hand-written, uvl -> uvl, combined with `uvl2uvl`):
 
-* `FeatureConstraintsToVOCL`: a removed feature (not only moved): every constraint that names it, or a feature below
-  it, is deleted automatically (decision 2026-11-23), because a constraint must not refer to a feature outside the
-  feature model; the Variability Engineer is notified (`[Notify → Variability Engineer] ...`). A constraint added or
+* `FeatureConstraintsToVOCL`: a removed feature (not only moved): a constraint must not refer to a feature outside the
+  feature model, so for every constraint that names the feature, or a feature below it, the Variability Engineer
+  decides (decision 2026-11-23; replaces the automatic deletion of the same day):
+  `[Constraint] The feature X was removed. The constraint C039 (...) names X. ...` with the choices
+  `Delete constraint`, `Replace by the parent feature P` and `Replace by another feature`; the last one asks for each
+  removed feature `[Constraint] Which feature should replace X in C039?` (all features, those of the same role first).
+  Keeping the constraint unchanged is no choice, because its reference to the removed feature would dangle. The
+  Variability Engineer is notified with the deleted and changed constraints (`[Notify → Variability Engineer] ...`),
+  and the invariants are generated again. A constraint added or
   removed (or the constraint container replaced): the invariants are generated again with
   `UVLConstraintsToVitruvOCL.writeToConstraintStore` into `<folder of karaceing.uvl>/constraints/feature_constraints.ocl`,
   the constraint store that the tests evaluate.
-* Consequence for the scenario tests of family 4: removing a feature that a constraint names (e.g. `BackfireProtection`,
-  C039) deletes the constraint, so VitruvOCL no longer reports the configurations it made invalid.
+* Default answer in the tests (`answerRemainingDialogsWithDefaults`): `Delete constraint`. Consequence for the scenario
+  tests of family 4: removing a feature that a constraint names (e.g. `BackfireProtection`, C039) deletes the
+  constraint, so VitruvOCL no longer reports the configurations it made invalid. `ConstraintOfRemovedFeatureTest`
+  covers the three choices for C039.
 * `ConstraintStore.add` / `remove` (scenarios 2 and 5) change the UVL model through a view and check that the
   constraint CPRs generated or removed the invariant.
 

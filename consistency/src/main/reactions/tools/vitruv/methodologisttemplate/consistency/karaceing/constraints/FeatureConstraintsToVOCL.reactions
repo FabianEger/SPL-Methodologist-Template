@@ -1,16 +1,22 @@
 import tools.vitruv.methodologisttemplate.consistency.UVLConstraintsToVitruvOCL
+import tools.vitruv.methodologisttemplate.consistency.karaceing.KARaceIngUtil
 import tools.vitruv.change.interaction.UserInteractionOptions.WindowModality
 import org.eclipse.emf.ecore.util.EcoreUtil
+import java.util.ArrayList
+import UVLPackage.Feature
 
 import "http://vitruv.tools/methodologisttemplate/uvl" as uvl
 
 // Constraint CPRs (2026-11-23). The cross-tree constraints are part of the UVL model (UVLModel.constraints,
 // Constraint.name = C001, C002, ...); the VitruvOCL invariants that check the configurations are generated from them.
-// * A feature is removed: every constraint that names it, or a feature below it, is deleted (decision 2026-11-23:
-//   automatically, no dialog), because a constraint must not refer to a feature outside the feature model. The
-//   Variability Engineer is notified with the deleted constraints.
-// * A constraint is added or removed (or the whole constraint container is replaced): the VitruvOCL invariants are
-//   generated again from the UVL model and written to the constraint store of the VSUM,
+// * A feature is removed: a constraint must not refer to a feature outside the feature model, so the Variability
+//   Engineer decides for every constraint that names the feature, or a feature below it (decision 2026-11-23, replaces
+//   the automatic deletion of the same day): delete the constraint, replace the removed feature(s) by the parent
+//   feature, or replace each removed feature by another feature of the model (second dialog, features of the same
+//   role first). Keeping the constraint unchanged is no option: its reference to the removed feature would dangle.
+//   The Variability Engineer is notified with the deleted and changed constraints.
+// * A constraint is added or removed (or the whole constraint container is replaced), or this rule changes a
+//   constraint: the VitruvOCL invariants are generated again from the UVL model and written to the constraint store of the VSUM,
 //   <folder of karaceing.uvl>/constraints/feature_constraints.ocl (UVLConstraintsToVitruvOCL.writeToConstraintStore).
 // A feature is only treated as removed if it is not contained anywhere any more (a move is no removal).
 
@@ -21,7 +27,7 @@ execute actions in uvl
 reaction FeatureOfConstraintsRemoved {
     after element uvl::Feature removed from uvl::Group[feature]
     with oldValue.eContainer() === null
-    call removeConstraintsOfFeature(oldValue, affectedEObject)
+    call decideOnConstraintsOfRemovedFeature(oldValue, affectedEObject)
 }
 
 reaction ConstraintAdded {
@@ -40,19 +46,56 @@ reaction ConstraintContainerReplaced {
 }
 
 
-routine removeConstraintsOfFeature(uvl::Feature feature, uvl::Group group) {
+routine decideOnConstraintsOfRemovedFeature(uvl::Feature feature, uvl::Group group) {
     update {
         val uvlModel = EcoreUtil.getRootContainer(group)
         val affected = UVLConstraintsToVitruvOCL.constraintsReferringTo(uvlModel, feature)
-        if (!affected.isEmpty()) {
-            val description = UVLConstraintsToVitruvOCL.describe(affected)
-            for (constraint : affected) {
-                removeObject(constraint)
-            }
-            UVLConstraintsToVitruvOCL.writeToConstraintStore(uvlModel)
-            inform("Variability Engineer", "The feature " + feature.name + " was removed. The constraints that named it (or a feature below it) were deleted: "
-                + description + ". The VitruvOCL invariants of the configurations were generated again.")
+        if (affected.isEmpty()) {
+            return
         }
+        val parentFeature = if (group.eContainer() instanceof Feature) group.eContainer() as Feature else null
+        val deleted = new ArrayList<String>
+        val changed = new ArrayList<String>
+        for (constraint : affected) {
+            val before = UVLConstraintsToVitruvOCL.describe(constraint)
+            val constraintName = UVLConstraintsToVitruvOCL.nameOf(constraint)
+            val removedFeatures = UVLConstraintsToVitruvOCL.featuresNamedBelow(constraint, feature)
+            val removedNames = UVLConstraintsToVitruvOCL.names(removedFeatures)
+            val choices = new ArrayList<String>
+            choices.add("Delete constraint")
+            if (parentFeature !== null) {
+                choices.add("Replace by the parent feature " + parentFeature.name)
+                choices.add("Replace by another feature")
+            }
+            val choice = if (choices.size() == 1) 0 else userInteractor.singleSelectionDialogBuilder.message("[Constraint] The feature " + feature.name
+                    + " was removed. The constraint " + before + " names " + removedNames + ". Should the constraint be deleted, or should "
+                    + removedNames + " be replaced by another feature in it?").choices(choices).windowModality(WindowModality.MODAL).startInteraction
+            if (choice == 1) {
+                for (removed : removedFeatures) {
+                    UVLConstraintsToVitruvOCL.replaceFeature(constraint, removed, parentFeature)
+                }
+                changed.add(before + " is now " + UVLConstraintsToVitruvOCL.describe(constraint))
+            } else if (choice == 2) {
+                // any feature can be chosen; the features of the role of the removed feature are offered first
+                val candidates = KARaceIngUtil.domainFirst(parentFeature)
+                for (removed : removedFeatures) {
+                    val index = userInteractor.singleSelectionDialogBuilder.message("[Constraint] Which feature should replace "
+                            + KARaceIngUtil.nameOf(removed) + " in " + constraintName + "?").choices(KARaceIngUtil.featureNames(candidates))
+                            .windowModality(WindowModality.MODAL).startInteraction
+                    val replacement = if (index >= 0 && index < candidates.size()) candidates.get(index) else parentFeature
+                    UVLConstraintsToVitruvOCL.replaceFeature(constraint, removed, replacement)
+                }
+                changed.add(before + " is now " + UVLConstraintsToVitruvOCL.describe(constraint))
+            } else {
+                removeObject(constraint)
+                deleted.add(before)
+            }
+        }
+        UVLConstraintsToVitruvOCL.writeToConstraintStore(uvlModel)
+        inform("Variability Engineer", "The feature " + feature.name + " was removed. Constraints that named it (or a feature below it): "
+            + (if (deleted.isEmpty()) "" else "deleted " + String.join(", ", deleted) + (if (changed.isEmpty()) "" else "; "))
+            + (if (changed.isEmpty()) "" else "changed " + String.join("; ", changed))
+            + ". The VitruvOCL invariants of the configurations were generated again.")
     }
 }
 

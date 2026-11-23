@@ -38,8 +38,10 @@ The generated code has to be regenerated (`./mvnw clean verify`).
   the 113 constraints of the initial state the generated OCL expressions are identical to those of `oclgen.py`.
 * **Constraint CPRs** (`karaceing/constraints/FeatureConstraintsToVOCL.reactions`, combined with `uvl2uvl` in
   `UvlToUvlKARaceIng.reactions`):
-  * a feature is removed: the constraints that name it or a feature below it are deleted (no dialog), and the
-    Variability Engineer is notified;
+  * a feature is removed: for every constraint that names it or a feature below it, the Variability Engineer chooses
+    to delete the constraint, to replace the removed feature by its parent feature, or to replace it by another
+    feature (`UVLConstraintsToVitruvOCL.featuresNamedBelow` / `replaceFeature`); the Variability Engineer is notified
+    and `feature_constraints.ocl` is generated again;
   * a constraint is added or removed: `feature_constraints.ocl` in the constraint store of the VSUM
     (`<folder of karaceing.uvl>/constraints/`) is generated again.
 * **Tests:** `ConstraintStore.add` / `remove` (scenarios 2 and 5) change the UVL model through a view and check that the
