@@ -61,7 +61,9 @@ public class Scenario1Test extends KARaceIngTestBase {
     @Test
     @DisplayName("1.1-A New rule set FS2026 in PRJ")
     public void scenario11A() {
-        answerNewElementForFeature("FS2026", "Section");
+        answerNewElementForFeature("FS2026", "Section")
+                .because("PRJ documents every rule set in its own section of the requirements specification; FS2026 is a new set of "
+                        + "rules, so no existing section can realise it.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatureToGroup(model, "RuleSet", 0, "FS2026"));
@@ -89,7 +91,9 @@ public class Scenario1Test extends KARaceIngTestBase {
     @Test
     @DisplayName("1.1-B Tank lifting device in DES")
     public void scenario11B() {
-        answerNewElementForFeature("TankLiftingDevice", "Assembly");
+        answerNewElementForFeature("TankLiftingDevice", "Assembly")
+                .because("The lifting device is new hardware that the DES CAD model does not contain yet; an assembly below the H2 "
+                        + "tank takes its parts.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "HydrogenTank", "Mandatory", "TankLiftingDevice"));
@@ -116,7 +120,9 @@ public class Scenario1Test extends KARaceIngTestBase {
     @Test
     @DisplayName("1.1-C Pouch-cell option in DES")
     public void scenario11C() {
-        answerExistingElementForFeature("PouchCellPackaging", "CellFixationSketch");
+        answerExistingElementForFeature("PouchCellPackaging", "CellFixationSketch")
+                .because("The pouch-cell option reuses the existing cell-fixation sketch of the accumulator container (only its "
+                        + "dimensions differ), so no new CAD element is needed.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "AccumulatorContainer", "Optional", "PouchCellPackaging"));
@@ -135,7 +141,9 @@ public class Scenario1Test extends KARaceIngTestBase {
     @Test
     @DisplayName("1.2-A Hydrogen grounding in ELEC overlaps the tank CAD in DES")
     public void scenario12A() {
-        answerNewElementForFeature("HydrogenGrounding", "Circuit");
+        answerNewElementForFeature("HydrogenGrounding", "Circuit")
+                .because("The grounding of the tank is wired as a circuit of its own in the H2 shutdown circuit (ANF-1013); no "
+                        + "existing circuit realises it.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "SDCHydrogen", "Optional", "HydrogenGrounding"));
@@ -172,7 +180,8 @@ public class Scenario1Test extends KARaceIngTestBase {
     @Test
     @DisplayName("1.2-B Debris shield in DES overlaps the monocoque CAD in CRASH")
     public void scenario12B() {
-        answerNewElementForFeature("H2DebrisShield", "Assembly");
+        answerNewElementForFeature("H2DebrisShield", "Assembly")
+                .because("The debris shield is a new part with its own mounting points: an assembly of the H2 storage system.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "HydrogenStorageSystem", "Optional", "H2DebrisShield"));
@@ -204,7 +213,9 @@ public class Scenario1Test extends KARaceIngTestBase {
     @Test
     @DisplayName("1.2-C Shared cell temperature sensors in ELEC overlap the cell model in SIM")
     public void scenario12C() {
-        answerNewElementForFeature("SharedTemperatureSensors", "Circuit");
+        answerNewElementForFeature("SharedTemperatureSensors", "Circuit")
+                .because("Sharing the cell temperature sensors changes the wiring of the cell temperature monitoring of the BMS: "
+                        + "a circuit of its own, so that the dedicated-sensor variant stays unchanged.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "CellTemperatureMonitoring", "Optional", "SharedTemperatureSensors"));
@@ -227,9 +238,16 @@ public class Scenario1Test extends KARaceIngTestBase {
     @Test
     @DisplayName("1.3-A Tank defuelling system in DES and valve power supply in ELEC")
     public void scenario13A() {
-        answerNewElementForFeature("TankDefuellingSystem", "Assembly");
-        answer("New feature", "[FCPR] The new Device ValvePowerSupply in the ELEC model has no feature");
-        answer("Optional", "[FCPR] In which kind of group below SDCHydrogen should the new feature ValvePowerSupply");
+        answerNewElementForFeature("TankDefuellingSystem", "Assembly")
+                .because("The defuelling system is new hardware (manual valve, Maximator port) in the H2 storage system.");
+        // PS 2 (ELEC): the new SS-2 artefact is not yet reflected in the ELEC part of the feature model (step 4a)
+        answer("New feature", "[FCPR] The new Device ValvePowerSupply in the ELEC model has no feature")
+                .because("Variability Engineer ELEC: only cars with the tank defuelling system need the independent valve supply "
+                        + "(ANF-967); mapping it to SDCHydrogen would put it into every hydrogen car, so it becomes a design option "
+                        + "of its own in the ELEC feature model.");
+        answer("Optional", "[FCPR] In which kind of group below SDCHydrogen should the new feature ValvePowerSupply")
+                .because("A hydrogen shutdown circuit without the extra supply is still a valid product (cars without defuelling "
+                        + "system), so the feature is optional, not mandatory.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "HydrogenStorageSystem", "Optional", "TankDefuellingSystem"));
@@ -268,9 +286,14 @@ public class Scenario1Test extends KARaceIngTestBase {
     @Test
     @DisplayName("1.3-B Structural side pod in CRASH and tank integration in DES")
     public void scenario13B() {
-        answerNewElementForFeature("StructuralSidePod", "Assembly");
-        answer("Existing feature", "[FCPR] The new Assembly SidePodTankAssembly in the DES model has no feature");
-        answer("SidePodMounting", "[FCPR] To which existing feature should SidePodTankAssembly");
+        answerNewElementForFeature("StructuralSidePod", "Assembly")
+                .because("The structural side pod is new crash structure of the monocoque: an assembly of the primary structure.");
+        // PS 2 (DES): the variability already exists in the DES feature model, only the trace link is missing (step 4b)
+        answer("Existing feature", "[FCPR] The new Assembly SidePodTankAssembly in the DES model has no feature")
+                .because("Variability Engineer DES: the tank in the side pod is the existing design option des.SidePodMounting "
+                        + "(ZIE-030); a new feature would duplicate it, so the assembly is traced to the existing feature.");
+        answer("SidePodMounting", "[FCPR] To which existing feature should SidePodTankAssembly")
+                .because("des.SidePodMounting is the DES feature that describes exactly this tank position.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "PrimaryStructure", "Optional", "StructuralSidePod"));
@@ -289,12 +312,21 @@ public class Scenario1Test extends KARaceIngTestBase {
     /**
      * 1.3-C Dedicated vent lines in THERMO and their routing in DES. THERMO adds thermo.H2VentLines
      * (ANF-1010, 1011); the overlap CPR notifies the Design Engineer, whose H2 storage system overlaps the
-     * ventilation, to route the vent lines through the H2 storage compartment.
+     * ventilation. The Design Engineer adapts the DES model (step 3): the routing of the vent lines through the H2
+     * storage compartment. The reverse Feature CPR asks the Variability Engineer DES how the routing is represented
+     * in the DES feature model: it is mapped to the existing feature des.HydrogenStorageSystem (step 4b, trace link
+     * to an existing feature of domain 2).
      */
     @Test
     @DisplayName("1.3-C Dedicated vent lines in THERMO and their routing in DES")
     public void scenario13C() {
-        answerNewElementForFeature("H2VentLines", "ThermalSystem");
+        answerNewElementForFeature("H2VentLines", "ThermalSystem")
+                .because("The dedicated vent lines are a thermal system of their own below the hydrogen ventilation, analysed "
+                        + "separately from the tank-compartment ventilation.");
+        answer("Feature of the containing element", "[FCPR] The new Assembly VentLineRouting in the DES model has no feature")
+                .because("Variability Engineer DES: the feed-throughs and clips of the routing are designed into the storage "
+                        + "compartment of every hydrogen car; whether a car has dedicated vent lines is decided in THERMO, so DES "
+                        + "needs no feature of its own and the routing is traced to des.HydrogenStorageSystem.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "HydrogenVentilation", "Optional", "H2VentLines"));
@@ -305,6 +337,14 @@ public class Scenario1Test extends KARaceIngTestBase {
             assertNotNull(find(root(view, ThermalAnalysisModel.class), "H2VentLines"));
             return null;
         });
+        // the Design Engineer routes the vent lines through the H2 storage compartment
+        change(List.of(CADDocument.class), view -> {
+            Assembly storage = get(root(view, CADDocument.class, "DES"), "HydrogenStorageSystem");
+            Assembly routing = CadFactory.eINSTANCE.createAssembly();
+            routing.setName("VentLineRouting");
+            storage.getChildren().add(routing);
+        });
+        assertEquals(List.of("HydrogenStorageSystem"), featuresOf("des.cad", "VentLineRouting"));
     }
 
     /**
@@ -317,9 +357,14 @@ public class Scenario1Test extends KARaceIngTestBase {
     @Test
     @DisplayName("1.4-A Two-tank system in DES and tank-valve relay in ELEC")
     public void scenario14A() {
-        answerNewElementForFeature("SingleTank", "Assembly");
-        answerNewElementForFeature("TwoTanks", "Assembly");
-        answerNewElementForFeature("SecondTankValveRelay", "Device");
+        answerNewElementForFeature("SingleTank", "Assembly")
+                .because("Each tank alternative is designed as an assembly of its own below the tank, so the variants do not "
+                        + "share geometry by accident.");
+        answerNewElementForFeature("TwoTanks", "Assembly")
+                .because("As for SingleTank: the two-tank variant gets its own assembly below the tank.");
+        answerNewElementForFeature("SecondTankValveRelay", "Device")
+                .because("Electrical Engineer: the valve of the second tank is switched by a relay of its own in the hydrogen "
+                        + "shutdown circuit.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "HydrogenTank", "Alternative", "SingleTank", "TwoTanks"));

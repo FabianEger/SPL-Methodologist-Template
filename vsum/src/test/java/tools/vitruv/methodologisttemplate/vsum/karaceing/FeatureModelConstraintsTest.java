@@ -49,7 +49,7 @@ public class FeatureModelConstraintsTest extends KARaceIngTestBase {
     public void initialStateIsValid() {
         FeatureModelConstraints.Report report = checkConfigurations();
         assertTrue(report.notEvaluated().isEmpty(), "all constraints compile and evaluate: " + report.notEvaluated());
-        assertEquals(9 + 113, report.constraints().size(), "9 tree / consistency rules + 113 cross-tree constraints (13 of them with a value comparison: presence part only)");
+        assertEquals(11 + 113, report.constraints().size(), "11 tree / consistency / deprecation rules + 113 cross-tree constraints (13 of them with a value comparison: presence part only)");
         assertTrue(report.valid(), report.summary() + " " + report.violations());
     }
 
@@ -142,6 +142,33 @@ public class FeatureModelConstraintsTest extends KARaceIngTestBase {
         FeatureModelConstraints.Report report = checkConfigurations();
         assertTrue(report.messages("T6_GroupCardinality").stream().anyMatch(m -> m.startsWith("\"Wheels\"")), report.summary());
         assertEquals(Set.of("EV3", "CV2", "CV1"), report.configurations("T6_GroupCardinality"), report.summary());
+    }
+
+    @Test
+    @DisplayName("D1 and D2 detect deprecated features of a removed feature")
+    public void deprecatedFeaturesAreDetected() {
+        // BackfireProtection is selected in CV2 only (deprecated there, removed from EV3 and CV1); its constraint C039
+        // is deleted (default answer)
+        answerRemainingDialogsWithDefaults();
+        changeFeatureModel(model -> removeFeature(model, "BackfireProtection"));
+        assertRemovedFromConfigurations("BackfireProtection", "CV2");
+        FeatureModelConstraints.Report report = checkConfigurations();
+        assertEquals(Set.of("CV2"), report.configurations("D1_SelectedFeatureNotDeprecated"), report.summary());
+        assertTrue(report.messages("D1_SelectedFeatureNotDeprecated").stream().anyMatch(m -> m.contains("BackfireProtection")), report.summary());
+        assertFalse(report.violated().contains("D2_NoUnselectedDeprecatedFeature"), report.summary());
+        assertFalse(report.violated().contains("C2_ConfigurationFeatureInFeatureModel"), "C2 does not apply to deprecated features: " + report.summary());
+
+        // the product owner of CV2 deselects the deprecated feature instead of removing it: D2
+        changeConfiguration("CV2", c -> configFeature(c, "BackfireProtection").setIsSelected(false));
+        FeatureModelConstraints.Report deselected = checkConfigurations();
+        assertFalse(deselected.violated().contains("D1_SelectedFeatureNotDeprecated"), deselected.summary());
+        assertEquals(Set.of("CV2"), deselected.configurations("D2_NoUnselectedDeprecatedFeature"), deselected.summary());
+
+        // and then removes it: up to date again
+        changeConfiguration("CV2", c -> c.getFeature().remove(configFeature(c, "BackfireProtection")));
+        FeatureModelConstraints.Report after = checkConfigurations();
+        assertFalse(after.violated().contains("D1_SelectedFeatureNotDeprecated"), after.summary());
+        assertFalse(after.violated().contains("D2_NoUnselectedDeprecatedFeature"), after.summary());
     }
 
     @Test

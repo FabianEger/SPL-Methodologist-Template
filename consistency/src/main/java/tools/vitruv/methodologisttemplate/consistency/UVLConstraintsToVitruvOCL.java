@@ -17,6 +17,7 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 
 /**
  * Translates the cross-tree constraints of a UVL model (instance of {@code UVL.ecore}) into VitruvOCL (OCL#)
@@ -312,6 +313,11 @@ public final class UVLConstraintsToVitruvOCL {
     /**
      * Replaces every reference of the constraint to {@code oldFeature} (in a {@code Reference}, {@code TermReference}
      * or {@code Function}) by a reference to {@code newFeature}.
+     * <p>
+     * The reference element is replaced by a copy that already points to {@code newFeature}, instead of setting its
+     * {@code feature} in place: in a reaction to the removal of {@code oldFeature}, the removed feature is no longer
+     * known to the VSUM, and a recorded change with it as old value fails ("trying to assign UUID for unknown
+     * element"). Replacing the element records only the old reference element and the new feature.
      *
      * @return the number of replaced references
      */
@@ -320,7 +326,9 @@ public final class UVLConstraintsToVitruvOCL {
         for (EObject reference : referencesOf(constraint)) {
             EStructuralFeature f = reference.eClass().getEStructuralFeature(MM.REFERENCE_FEATURE);
             if (f != null && reference.eGet(f) == oldFeature) {
-                reference.eSet(f, newFeature);
+                EObject replacement = EcoreUtil.copy(reference);
+                replacement.eSet(f, newFeature);
+                EcoreUtil.replace(reference, replacement);
                 replaced++;
             }
         }

@@ -118,10 +118,20 @@ def corr_end(o):
     return 'uvlPackage.Literals.UVL_MODEL' if o == 'UVLModel' else str(o)
 
 
+def rationale_of(rules, q, a):
+    """The rationale the test recorded for the scripted answer (decisions.json, see KARaceIngTestBase.Decision)."""
+    for r in rules:
+        if all(f in (q or '') for f in r['fragments']) and ((a or '').startswith(r['choice']) if r['prefix'] else a == r['choice']):
+            return r['rationale'], r['default']
+    return None, None
+
+
 def steps_of(folder):
     p = os.path.join(folder, 'propagation.json')
     if not os.path.exists(p):
         return []
+    dp = os.path.join(folder, 'decisions.json')
+    rules = json.load(open(dp)) if os.path.exists(dp) else []
     out = []
     for entry in json.load(open(p)):
         # {"hops": [...], "corrAdded": [...], "corrRemoved": [...]} (older logs: only the list of hops)
@@ -140,7 +150,8 @@ def steps_of(folder):
                 if key in seen:
                     continue
                 seen.add(key)
-                inter.append(dict(q=i.get('message'), a=ans, n=len(ch)))
+                why, dflt = rationale_of(rules, i.get('message'), ans) if ch else (None, None)
+                inter.append(dict(q=i.get('message'), a=ans, n=len(ch), r=why, df=dflt))
             hops.append(dict(original=summarise(pc['original']), consequential=summarise(pc['consequential']), dialogs=inter))
         corr = lambda cs: [[c.get('tag', ''), corr_end(c.get('left')), corr_end(c.get('right'))] for c in cs if 'error' not in c]
         notes = []
@@ -268,8 +279,22 @@ def constraint_info(folder, state):
 
 
 # ------------------------------------------------------------------ diff -> nodes and edges for the page
+def abstract_evidence():
+    p = os.path.join(HERE, 'abstract_evidence.json')
+    if not os.path.exists(p):
+        return {}, {}
+    m = json.load(open(p))
+    per = {}
+    for sub, a in m.items():
+        for r in a['instances']:
+            per[r['instance']] = dict(sub=sub, complete=r['complete'],
+                                      steps=[[st['step'], st['who'], st['what'], r['shown'][st['step']][:3]] for st in a['steps']])
+    return m, per
+
+
 def build(snap_dir, init_index):
     tests, families = parse_tests()
+    matrix, per_instance = abstract_evidence()
     init = states.load_state(INIT)
     eb = init[0]
     out = []
@@ -367,12 +392,17 @@ def build(snap_dir, init_index):
         if os.path.exists(ocl_file):          # VitruvOCL check of the configurations after the test
             o = json.load(open(ocl_file))
             entry['ocl'] = dict(n=o['constraints'], v=[[x['constraint'], x['message']] for x in o['violations']], e=o['notEvaluated'])
+        if t['id'] in per_instance:
+            entry['ev'] = per_instance[t['id']]
         entry.update(status='executed', nodes=nodes, edges=edges, steps=steps_of(folder),
                      counts=dict(added=len(d['added']), removed=len(d['removed']), moved=len(d['moved']), changed=len(d['changed']),
                                  corr_added=len(d['corr_added']), corr_removed=len(d['corr_removed']),
                                  relinked=sum(1 for n in nodes if n['s'] == 'lnk')))
         out.append(entry)
-    return dict(families={str(k): v for k, v in families.items()}, scenarios=out)
+    abstract = {sub: dict(steps=[[st['step'], st['who'], st['what']] for st in a['steps']], ps2=a['affects_ps2'], uncovered=a['uncovered'],
+                          inst=[[r['instance'], r['complete'], [st['step'] for st in a['steps'] if r['shown'][st['step']]]] for r in a['instances']],
+                          also=a['also']) for sub, a in matrix.items()}
+    return dict(families={str(k): v for k, v in families.items()}, scenarios=out, abstract=abstract)
 
 
 if __name__ == '__main__':

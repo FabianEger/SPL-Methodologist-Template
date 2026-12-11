@@ -139,6 +139,15 @@ svg.chord .cg:focus-visible path { stroke: var(--focus); stroke-width: 2; }
 .clegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
 .clegend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -2px; }
 #chordInfo { min-height: 1.45em; font-variant-numeric: tabular-nums; }
+.why { margin: 3px 0 2px 14px; color: var(--muted); font-size: 12.5px; }
+.why-k { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 8px; background: var(--add); color: var(--surface); margin-right: 4px; }
+.why-k.df { background: var(--muted); }
+table.evt { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 6px 0 10px; }
+table.evt th, table.evt td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+table.evt .ok { color: var(--add); font-weight: 600; } table.evt .no { color: var(--del); }
+.stp { display: inline-block; margin: 1px 6px 1px 0; padding: 0 5px; border: 1px solid var(--line); border-radius: 6px; white-space: nowrap; }
+.stp.miss { border-color: var(--del); color: var(--del); }
+details.absd { margin: 8px 0 12px; } details.absd summary { cursor: pointer; }
 #chordTable td.n { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 860px) { #map.chord { min-width: 0; } }
 @media (max-width: 860px) { #map { min-width: 820px; } #focus { min-width: 640px; } }
@@ -297,6 +306,14 @@ svg .r:hover rect { fill: var(--hl); }
       a configuration that is no longer a valid product. Family R contains the KA-RaceIng scenarios of the Inconsistency Scenarios TechReport,
       which exercise the attribute-level overlap rules (see REPORT_SCENARIOS.md). In the correspondence table of the explorer above,
       every overlap shows its kind (K1–K11, hover for the description).</p>
+    <details class="absd" open><summary><b>Evidence of the abstract scenarios</b> (S1–S6 of the scenario document): which concrete run shows which step</summary>
+      <p class="note">Every step of an abstract sub-scenario, including the inconsistencies "introduced from the following step onward", is
+        checked against the propagation log of each run. Letters are the instances (e.g. 1.3 <b>4a</b> A = 1.3-A shows step 4a). Steps 4a/4b
+        of 1.3 and 3a/3b of 3.2 are alternatives; 2c of 2.1 and 5.1, 2b of 6.1 and 3b of 6.2 are conditional ("possibly", "if no other
+        realisation"). <span class="dl lnk">PS 2</span> marks the abstract scenarios that change the problem space of the other domain.
+        Open a run below for the step-by-step evidence and the rationale of every dialog answer.</p>
+      <div class="scroll-x" id="absmatrix"></div>
+    </details>
     <div class="scen">
       <nav class="slist" id="slist" aria-label="Scenarios"></nav>
       <div class="sdetail" id="sdetail"></div>
@@ -834,6 +851,7 @@ function showScenario(k) {
   const det = document.getElementById('sdetail');
   let h = `<div class="panel-head"><h3>${esc(sc.id)} ${esc(sc.title)}</h3><span class="status">${sc.status === 'executed' ? 'recorded from ' + esc(sc.method) : /^Out of scope/.test(sc.disabled || '') ? 'out of scope' : 'not executable yet'}</span></div>`;
   h += `<p>${esc(sc.text)}</p>`;
+  if (sc.ev) h += evidenceBlock(sc.ev);
   if (sc.status !== 'executed') {
     h += `<p class="note">${esc(sc.disabled || 'No snapshot recorded.')}. The test documents the instance; the state is not changed.</p>`;
     det.innerHTML = h; return;
@@ -883,8 +901,9 @@ function showScenario(k) {
     const nt = commit.notes || [];
     if (nt.length) h += '<div class="sub" style="margin-top:6px">Notifications to the stakeholders:</div><ul class="notes">' +
       nt.map(([r, m]) => `<li><span class="role">${esc(r)}</span> ${esc(m)}</li>`).join('') + '</ul>';
-    const dl = (commit.hops || commit).flatMap(hp => hp.dialogs || []);
-    if (dl.length) h += '<div class="sub" style="margin-top:6px">Dialogs answered:</div><ul>' + dl.map(x => `<li class="dlg">${esc(x.q)} <b>→ ${esc(x.a)}</b></li>`).join('') + '</ul>';
+    const dl = (commit.hops || commit).flatMap(hp => hp.dialogs || []).filter(x => x.n > 0);   // notifications are listed above
+    if (dl.length) h += '<div class="sub" style="margin-top:6px">Dialogs answered (with the rationale of the stakeholder who answers):</div><ul>' + dl.map(x => `<li class="dlg">${esc(x.q)} <b>→ ${esc(x.a)}</b>` +
+      (x.r ? `<div class="why"><span class="why-k${x.df ? ' df' : ''}">${x.df ? 'default answer' : 'rationale'}</span> ${esc(x.r)}</div>` : '') + '</li>').join('') + '</ul>';
     h += '</li>';
   });
   h += '</ol>';
@@ -892,6 +911,27 @@ function showScenario(k) {
   det.querySelectorAll('.ctab a[data-i], .cons a[data-i]').forEach(a => a.addEventListener('click', () => { focusOn(+a.dataset.i); document.getElementById('fx-h').scrollIntoView({behavior: 'smooth', block: 'start'}); }));
   drawDiff(sc);
 }
+function evidenceBlock(ev) {
+  const A = SC.abstract && SC.abstract[ev.sub];
+  let h = `<h2>Evidence for abstract scenario ${esc(ev.sub)}${A && A.ps2 ? ' <span class="dl lnk">affects the problem space of domain 2</span>' : ''}</h2>`;
+  h += `<p class="note">The steps of the abstract scenario and what this run shows for each (derived from the propagation log by <code>abstract_scenarios.py</code>; "CPR" = done by a consistency rule, after the dialog it asked, if any).${ev.complete ? '' : ' This instance does not show every step; see the overview above.'}</p>`;
+  h += '<table class="evt"><thead><tr><th>Step</th><th>Stakeholder</th><th>Action / inconsistency</th><th>Shown by this run</th></tr></thead><tbody>' +
+    ev.steps.map(([st, who, what, shown]) => `<tr><td class="mono">${esc(st)}</td><td>${esc(who)}</td><td>${esc(what)}</td><td>${shown.length ? '<span class="ok">✓</span> ' + shown.map(esc).join('<br>') : '<span class="no">–</span>'}</td></tr>`).join('') +
+    '</tbody></table>';
+  return h;
+}
+(function abstractMatrix() {
+  const el = document.getElementById('absmatrix');
+  if (!el || !SC || !SC.abstract) return;
+  let h = '<table class="evt"><thead><tr><th>Abstract scenario</th><th>Steps (instances that show the step)</th><th>Complete instances</th></tr></thead><tbody>';
+  Object.entries(SC.abstract).forEach(([sub, a]) => {
+    const steps = a.steps.map(([st]) => { const by = a.inst.filter(i => i[2].includes(st)).map(i => i[0].split('-')[1]);
+      return `<span class="stp${by.length ? '' : ' miss'}" title="${esc(a.steps.find(x => x[0] === st)[2])}"><b>${esc(st)}</b> ${by.length ? esc(by.join(',')) : '–'}</span>`; }).join(' ');
+    h += `<tr><td class="nw"><b>${esc(sub)}</b>${a.ps2 ? ' <span class="dl lnk" title="the abstract scenario affects the problem space of the other domain">PS 2</span>' : ''}</td><td>${steps}</td>` +
+      `<td class="mono">${a.inst.filter(i => i[1]).map(i => esc(i[0])).join(' ')}${a.also.length ? `<br><span class="sub">pattern also shown by ${esc(a.also.join(' '))}</span>` : ''}</td></tr>`;
+  });
+  el.innerHTML = h + '</tbody></table>';
+})();
 function consBlock(sc) {
   const C2 = sc.cons;
   let h = '<h2>Constraint store: change and affected artefacts</h2><div class="cons">';

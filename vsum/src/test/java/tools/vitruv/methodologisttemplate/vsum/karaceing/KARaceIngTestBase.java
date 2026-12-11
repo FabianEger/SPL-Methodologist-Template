@@ -195,6 +195,7 @@ public abstract class KARaceIngTestBase {
                 copyFolder(storageFolder, target);
                 try {
                     Files.writeString(target.resolve("propagation.json"), "[" + String.join(",\n", propagationLog) + "]");
+                    Files.writeString(target.resolve("decisions.json"), "[" + String.join(",\n", decisions) + "]");
                     if (lastConfigurationCheck != null) {
                         Files.writeString(target.resolve("ocl.json"), lastConfigurationCheck.toJson());
                     }
@@ -375,6 +376,33 @@ public abstract class KARaceIngTestBase {
         });
     }
 
+    /**
+     * The feature was removed from the feature model and the car selected it: the removal ConfigCPR kept its
+     * configuration feature (still selected) and marked it as deprecated.
+     */
+    protected void assertDeprecated(String car, String feature) {
+        configurationPackage.Feature configFeature = configFeature(readConfiguration(car), feature);
+        org.junit.jupiter.api.Assertions.assertNotNull(configFeature, feature + " kept in the configuration of " + car);
+        org.junit.jupiter.api.Assertions.assertTrue(configFeature.isIsSelected(), feature + " still selected in " + car);
+        org.junit.jupiter.api.Assertions.assertTrue(configFeature.isIsDeprecated(), feature + " deprecated in " + car);
+    }
+
+    /**
+     * The feature was removed from the feature model: it is deprecated in the configurations of the cars that
+     * selected it and removed from the configurations of the other cars (EV3, CV2, CV1).
+     */
+    protected void assertRemovedFromConfigurations(String feature, String... carsThatSelectedIt) {
+        List<String> selecting = List.of(carsThatSelectedIt);
+        for (String car : List.of("EV3", "CV2", "CV1")) {
+            if (selecting.contains(car)) {
+                assertDeprecated(car, feature);
+            } else {
+                org.junit.jupiter.api.Assertions.assertNull(configFeature(readConfiguration(car), feature),
+                        feature + " (not selected) removed from the configuration of " + car);
+            }
+        }
+    }
+
     protected static configurationPackage.Feature configFeature(Configuration configuration, String name) {
         return configuration.getFeature().stream().filter(f -> name.equals(f.getName())).findFirst().orElse(null);
     }
@@ -419,26 +447,67 @@ public abstract class KARaceIngTestBase {
 
     // ------------------------------------------------------------------ dialogs
 
+    /**
+     * A scripted answer to one or more dialogs of the consistency rules. {@link #because(String)} records why the
+     * stakeholder who is asked chooses this answer; the rationale is written to the snapshot ({@code decisions.json})
+     * and shown with the dialog in the explorer.
+     */
+    protected final class Decision {
+        private final List<String[]> rules = new ArrayList<>();
+        private boolean isDefault;
+
+        private Decision rule(String choice, boolean prefix, String... fragments) {
+            rules.add(new String[] { choice, Boolean.toString(prefix), String.join("\u0001", fragments) });
+            return this;
+        }
+
+        /** Records the rationale of the stakeholder for this answer. */
+        public Decision because(String rationale) {
+            for (String[] r : rules) {
+                decisions.add("{\"choice\":" + ConstraintStore.json(r[0]) + ",\"prefix\":" + r[1] + ",\"fragments\":["
+                        + java.util.Arrays.stream(r[2].split("\u0001")).map(ConstraintStore::json).collect(Collectors.joining(","))
+                        + "],\"rationale\":" + ConstraintStore.json(rationale) + ",\"default\":" + isDefault + "}");
+            }
+            return this;
+        }
+    }
+
+    /** The rationales of the scripted answers (JSON objects), in the order they were scripted. */
+    private final List<String> decisions = new ArrayList<>();
+
     /** Answers the next dialog whose message contains all given fragments with the given choice. */
-    protected void answer(String choice, String... messageFragments) {
+    protected Decision answer(String choice, String... messageFragments) {
         userInteraction.onMultipleChoiceSingleSelection(d -> containsAll(d.getMessage(), messageFragments)).respondWith(choice);
+        return new Decision().rule(choice, false, messageFragments);
     }
 
     /** Answers every dialog whose message contains all given fragments with the given choice. */
-    protected void answerAlways(String choice, String... messageFragments) {
+    protected Decision answerAlways(String choice, String... messageFragments) {
         userInteraction.onMultipleChoiceSingleSelection(d -> containsAll(d.getMessage(), messageFragments)).always().respondWith(choice);
+        return new Decision().rule(choice, false, messageFragments);
     }
 
     /** Pattern dialogs of the Feature CPRs for a new feature: map to a new element of the given class. */
-    protected void answerNewElementForFeature(String feature, String elementClass) {
+    protected Decision answerNewElementForFeature(String feature, String elementClass) {
         answer(NEW, "map the new feature " + feature + " to an existing element");
         answer(elementClass, "to be correspondent to the feature " + feature + "?");
+        return new Decision().rule(NEW, false, "map the new feature " + feature + " to an existing element")
+                .rule(elementClass, false, "to be correspondent to the feature " + feature + "?");
     }
 
     /** Pattern dialogs of the Feature CPRs for a new feature: map to the existing element with the given name. */
-    protected void answerExistingElementForFeature(String feature, String elementName) {
+    protected Decision answerExistingElementForFeature(String feature, String elementName) {
         answer(EXISTING, "map the new feature " + feature + " to an existing element");
         answer(elementName, "do you want to map the new feature " + feature + "?");
+        return new Decision().rule(EXISTING, false, "map the new feature " + feature + " to an existing element")
+                .rule(elementName, false, "do you want to map the new feature " + feature + "?");
+    }
+
+    /** Answers all matching dialogs with the first choice that starts with the given prefix. */
+    protected Decision answerAlwaysStartingWith(String choicePrefix, String... messageFragments) {
+        userInteraction.onMultipleChoiceSingleSelection(d -> containsAll(d.getMessage(), messageFragments)).always()
+                .respondWithChoiceMatching(choice -> choice.startsWith(choicePrefix));
+        return new Decision().rule(choicePrefix, true, messageFragments);
     }
 
     /**
@@ -446,23 +515,32 @@ public abstract class KARaceIngTestBase {
      * features of the element it overlaps with or the feature of its containing element, artefacts of removed
      * features are kept and mapped to the parent feature, features without realisation are kept. (The overlap
      * CPRs ask nothing: they create 1:1 counterparts and notify the owners of other overlapping artefacts.) A
-     * constraint that names a removed feature is deleted.
+     * constraint that names a removed feature is deleted. Scripted answers take precedence (they are registered first).
      */
-    /** Answers all matching dialogs with the first choice that starts with the given prefix. */
-    protected void answerAlwaysStartingWith(String choicePrefix, String... messageFragments) {
-        userInteraction.onMultipleChoiceSingleSelection(d -> containsAll(d.getMessage(), messageFragments)).always()
-                .respondWithChoiceMatching(choice -> choice.startsWith(choicePrefix));
-    }
-
     protected void answerRemainingDialogsWithDefaults() {
         // every artefact corresponds to a feature: a new artefact gets the features of the element it overlaps
         // with, otherwise the feature of its containing element
-        answerAlwaysStartingWith("Features of the overlapping element", "[FCPR] The new", "It overlaps with");
-        answerAlways("Feature of the containing element", "[FCPR] The new");
-        answerAlwaysStartingWith("Keep artefact and map it to", "[FCPR] The feature", "was removed");
-        answerAlways("Keep feature", "[FCPR] The feature", "has no realisation");
+        defaultDecision(answerAlwaysStartingWith("Features of the overlapping element", "[FCPR] The new", "It overlaps with"))
+                .because("Default: a 1:1 counterpart (BOM item, mirrored block) realises the same variability as the element it was "
+                        + "created for, so it gets that element's features; no new variability is introduced.");
+        defaultDecision(answerAlways("Feature of the containing element", "[FCPR] The new"))
+                .because("Default: a new part of an existing artefact belongs to the variability of its container; the solution-space "
+                        + "engineer introduces no new feature without a decision of the variability engineer.");
+        defaultDecision(answerAlwaysStartingWith("Keep artefact and map it to", "[FCPR] The feature", "was removed"))
+                .because("Default: removing a feature does not delete work of other stakeholders unasked; the artefact stays "
+                        + "and is mapped to the parent feature, so it is still traced.");
+        defaultDecision(answerAlways("Keep feature", "[FCPR] The feature", "has no realisation"))
+                .because("Default: the variability engineer, not the solution-space engineer, decides on the product line; a "
+                        + "feature without realisation is kept until that decision.");
         // a constraint that names a removed feature is deleted (the Variability Engineer could also replace the feature)
-        answerAlways("Delete constraint", "[Constraint] The feature", "was removed");
+        defaultDecision(answerAlways("Delete constraint", "[Constraint] The feature", "was removed"))
+                .because("Default: a constraint over a removed feature has no meaning any more; replacing the feature would "
+                        + "change the constraint's intent.");
+    }
+
+    private Decision defaultDecision(Decision decision) {
+        decision.isDefault = true;
+        return decision;
     }
 
     // ------------------------------------------------------------------ notifications

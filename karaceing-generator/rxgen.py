@@ -7,7 +7,8 @@
              FeatureRemovalTo<MM>: handling of removed features (per metamodel).
 * reverse/   <MM>ToFeature: new / removed artefacts without a feature (solution space -> problem space).
 * overlap/   Overlap<Src>To<Tgt>: hand-written (not generated); only registered in the CPS list.
-* config/    FeatureEvolutionToConfig (uvl -> config): removed features are removed from the configurations.
+* config/    FeatureEvolutionToConfig (uvl -> config): a removed feature is marked as deprecated in the
+             configurations that select it (Feature.isDeprecated) and removed from the others.
 """
 import os, re, sys, csv, itertools
 from collections import OrderedDict
@@ -752,9 +753,14 @@ import tools.vitruv.methodologisttemplate.consistency.karaceing.KARaceIngUtil;
 @@CONFIG@@
 
 // ConfigCPR for removed features (complementing ConfigCPRs.reactions / feature2config, which adds every new
-// feature as an unselected feature to every configuration): a removed feature, and the features below it,
-// are removed from all configurations. Whether a configuration is still a valid product is not checked
-// here (to be done with VitruvOCL).
+// feature as an unselected feature to every configuration), for a removed feature and the features below it, per
+// configuration (decision 2026-11-23):
+// * selected in the configuration: the configuration feature is kept and marked as deprecated (Feature.isDeprecated),
+//   so the product owner sees that the product uses a feature the product line no longer offers; VitruvOCL reports it
+//   (feature_tree.ocl, D1) until it is removed from the configuration;
+// * not selected: the configuration feature is removed (the product does not use the feature).
+// The correspondence to the removed feature is removed in both cases (it would refer to an element outside the
+// feature model).
 
 reactions: featureEvolutionToConfig
 in reaction to changes in uvl
@@ -763,28 +769,33 @@ execute actions in config
 reaction UVLFeatureRemoved{
     after element uvl::Feature removed from uvl::Group[feature]
     with oldValue.eContainer() === null
-    call removeConfigFeaturesOfSubtree(oldValue)
+    call removeOrDeprecateConfigFeaturesOfSubtree(oldValue)
 }
 
 
-routine removeConfigFeaturesOfSubtree(uvl::Feature feature) {
+routine removeOrDeprecateConfigFeaturesOfSubtree(uvl::Feature feature) {
     update{
         for (removedFeature : KARaceIngUtil.featureAndDescendants(feature)) {
-            removeConfigFeatures(removedFeature)
+            removeOrDeprecateConfigFeatures(removedFeature)
         }
     }
 }
 
 
-routine removeConfigFeatures(uvl::Feature feature) {
+routine removeOrDeprecateConfigFeatures(uvl::Feature feature) {
     match{
         val configFeatures = retrieve many config::Feature corresponding to feature
     }
     update{
         for (configFeature : configFeatures) {
-            System.out.println("Removing feature " + feature.name + " from a configuration")
             removeCorrespondenceBetween(feature, configFeature)
-            removeObject(configFeature)
+            if (configFeature.isIsSelected()) {
+                System.out.println("Marking feature " + feature.name + " as deprecated in configuration " + configFeature.configuration.name)
+                configFeature.setIsDeprecated(true)
+            } else {
+                System.out.println("Removing feature " + feature.name + " from configuration " + configFeature.configuration.name)
+                removeObject(configFeature)
+            }
         }
     }
 }
@@ -796,7 +807,7 @@ CONFIG_COMBINED = '''
 @@CONFIG@@
 
 // Vitruvius allows only one change propagation specification per pair of metamodels (uvl -> config), so the
-// ConfigCPRs of the template (feature2config) and the removal of features from the configurations
+// ConfigCPRs of the template (feature2config) and the handling of removed features in the configurations
 // (featureEvolutionToConfig) are combined here.
 
 reactions: configCPRsKARaceIng

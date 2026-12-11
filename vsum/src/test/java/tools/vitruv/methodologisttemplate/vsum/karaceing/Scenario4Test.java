@@ -3,7 +3,6 @@ package tools.vitruv.methodologisttemplate.vsum.karaceing;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
@@ -16,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import UVLPackage.UVLModel;
-import configurationPackage.Configuration;
 import tools.vitruv.methodologisttemplate.consistency.karaceing.KARaceIngUtil;
 import tools.vitruv.methodologisttemplate.model.bom.BOM;
 import tools.vitruv.methodologisttemplate.model.cad.CADDocument;
@@ -27,7 +25,8 @@ import tools.vitruv.methodologisttemplate.model.thermal.ThermalAnalysisModel;
  * Scenario 4: a feature is removed in the problem space of one domain (concrete instances 4.1-A to
  * 4.4-B). The Feature CPRs for removed features ask what happens with the realising artefacts (delete,
  * keep and re-map to the parent feature, keep without feature); the overlap CPRs propagate deletions to
- * overlapping artefacts and the BOM; the ConfigCPRs remove the feature from all configurations.
+ * overlapping artefacts and the BOM; the ConfigCPRs mark the feature as deprecated in the configurations that select
+ * it (VitruvOCL then reports it with D1 until it is removed from the configuration) and remove it from the others.
  */
 public class Scenario4Test extends KARaceIngTestBase {
 
@@ -42,12 +41,6 @@ public class Scenario4Test extends KARaceIngTestBase {
         return read(List.of(UVLModel.class), view -> KARaceIngUtil.findFeature(root(view, UVLModel.class), name) != null);
     }
 
-    private void assertNotInAnyConfiguration(String feature) {
-        for (String car : List.of("EV3", "CV2", "CV1")) {
-            assertNull(configFeature(readConfiguration(car), feature), feature + " removed from " + car);
-        }
-    }
-
     private boolean existsIn(Class<? extends org.eclipse.emf.ecore.EObject> rootType, String rootName, String element) {
         return read(List.of(rootType), view -> find(rootName == null ? root(view, rootType) : root(view, rootType, rootName), element) != null);
     }
@@ -55,12 +48,15 @@ public class Scenario4Test extends KARaceIngTestBase {
     /**
      * 4.1-A Upright mass reduction dropped for the hydrogen car (KIN). kin.UprightMassReduction is removed
      * (its value constraints are not part of the UVL model). The lightweight upright variant is still required for EV cars: it is kept in
-     * the KIN CAD model and re-mapped to kin.Suspension. CV2 no longer carries the removed feature.
+     * the KIN CAD model and re-mapped to kin.Suspension. All three cars select the removed feature, so it is deprecated in
+     * their configurations.
      */
     @Test
     @DisplayName("4.1-A Upright mass reduction dropped for the hydrogen car (KIN)")
     public void scenario41A() {
-        answer("Keep artefact and map it to Suspension", "[FCPR] The feature UprightMassReduction was removed");
+        answer("Keep artefact and map it to Suspension", "[FCPR] The feature UprightMassReduction was removed")
+                .because("Solution-space engineer KIN: the lightweight upright is still needed by the electric cars; only the "
+                        + "mass-reduction option for the hydrogen car is dropped, so the part is kept and traced to kin.Suspension.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> removeFeature(model, "UprightMassReduction"));
@@ -68,7 +64,7 @@ public class Scenario4Test extends KARaceIngTestBase {
         assertFalse(featureExists("UprightMassReduction"));
         assertTrue(existsIn(CADDocument.class, "KIN", "UprightMassReduction"), "lightweight upright kept");
         assertEquals(List.of("Suspension"), featuresOf("kin.cad", "UprightMassReduction"));
-        assertNotInAnyConfiguration("UprightMassReduction");
+        assertRemovedFromConfigurations("UprightMassReduction", "EV3", "CV2", "CV1");
     }
 
     /**
@@ -79,14 +75,16 @@ public class Scenario4Test extends KARaceIngTestBase {
     @Test
     @DisplayName("4.1-B Tank integration into an existing car (DES)")
     public void scenario41B() {
-        answer("Keep artefact and map it to HydrogenStorageSystem", "[FCPR] The feature TankSystemIntegration was removed");
+        answer("Keep artefact and map it to HydrogenStorageSystem", "[FCPR] The feature TankSystemIntegration was removed")
+                .because("Design Engineer: the adapter frame also carries the H2 storage system of the converted car CV2; deleting "
+                        + "it would break CV2, so it is kept and traced to des.HydrogenStorageSystem.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> removeFeature(model, "TankSystemIntegration"));
 
         assertTrue(existsIn(CADDocument.class, "DES", "CV1ChassisAdapterFrame"));
         assertTrue(featuresOf("des.cad", "CV1ChassisAdapterFrame").contains("HydrogenStorageSystem"));
-        assertNotInAnyConfiguration("TankSystemIntegration");
+        assertRemovedFromConfigurations("TankSystemIntegration", "CV2");
     }
 
     /**
@@ -98,7 +96,9 @@ public class Scenario4Test extends KARaceIngTestBase {
     @Test
     @DisplayName("4.2-A Backfire protection removed (THERMO / DES)")
     public void scenario42A() {
-        answerAlways("Delete artefact", "[FCPR] The feature BackfireProtection was removed");
+        answerAlways("Delete artefact", "[FCPR] The feature BackfireProtection was removed")
+                .because("Thermodynamics Engineer: the backfire analyses exist only for the removed option; keeping them would "
+                        + "leave analyses of a function no car has.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> removeFeature(model, "BackfireProtection"));
@@ -110,7 +110,7 @@ public class Scenario4Test extends KARaceIngTestBase {
         assertFalse(existsIn(ThermalAnalysisModel.class, null, "BackfireProtection"));
         assertFalse(existsIn(ThermalAnalysisModel.class, null, "BackfireReliefAnalysis"));
         assertFalse(existsIn(CADDocument.class, "DES", "ReliefValveAndFlameArrestor"), "relief valve removed from the intake");
-        assertNotInAnyConfiguration("BackfireProtection");
+        assertRemovedFromConfigurations("BackfireProtection", "CV2");
     }
 
     /**
@@ -122,7 +122,9 @@ public class Scenario4Test extends KARaceIngTestBase {
     @Test
     @DisplayName("4.2-B Mechanically attached bracing removed (CRASH / DES)")
     public void scenario42B() {
-        answerAlways("Delete artefact", "[FCPR] The feature MechanicallyAttachedBracing was removed");
+        answerAlways("Delete artefact", "[FCPR] The feature MechanicallyAttachedBracing was removed")
+                .because("Crash Structure Engineer: the bolted bracing is replaced by the bonded one; its parts have no use in "
+                        + "any car of the line.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> removeFeature(model, "MechanicallyAttachedBracing"));
@@ -134,7 +136,7 @@ public class Scenario4Test extends KARaceIngTestBase {
         assertFalse(existsIn(CADDocument.class, "DES", "CriticalBracingBolts"), "critical bolts removed from the fasteners");
         assertFalse(existsIn(BOM.class, null, "DES-CriticalBracingBolts"));
         assertFalse(existsIn(BOM.class, null, "CRASH-LugJoints"));
-        assertNotInAnyConfiguration("MechanicallyAttachedBracing");
+        assertRemovedFromConfigurations("MechanicallyAttachedBracing", "CV1");
     }
 
     /**
@@ -147,7 +149,9 @@ public class Scenario4Test extends KARaceIngTestBase {
     @Test
     @DisplayName("4.3-A Engine conversion to hydrogen (THERMO / DES)")
     public void scenario43A() {
-        answerAlways("Delete artefact", "[FCPR] The feature EngineConversionToHydrogen was removed");
+        answerAlways("Delete artefact", "[FCPR] The feature EngineConversionToHydrogen was removed")
+                .because("Thermodynamics Engineer: the conversion analyses only describe the dropped conversion; they are deleted "
+                        + "with it.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> removeFeature(model, "EngineConversionToHydrogen"));
@@ -159,20 +163,26 @@ public class Scenario4Test extends KARaceIngTestBase {
         assertFalse(existsIn(BOM.class, null, "DES-AdaptedCylinderHead"));
         assertTrue(existsIn(CADDocument.class, "DES", "CV1ChassisAdapterFrame"), "adapter frame kept");
         assertEquals(List.of("CombustionEngine"), artefactsOf("CombustionEngine", "des.cad"));
-        assertNotInAnyConfiguration("EngineConversionToHydrogen");
+        assertRemovedFromConfigurations("EngineConversionToHydrogen", "CV2");
     }
 
     /**
      * 4.4-A Conversion development type removed (PRJ / DES). prj.DevelopmentType (with NewDevelopment and
      * Conversion) is removed and its sections in the requirements specification are deleted. DES then
      * removes the CV1-chassis adapter; since des.TankSystemIntegration has no other realisation, the reverse
-     * Feature CPR removes the feature. CV2 contains neither feature any more.
+     * Feature CPR removes the feature. Both features are deprecated in the configuration of CV2 (which selects them).
      */
     @Test
     @DisplayName("4.4-A Conversion development type removed (PRJ / DES)")
     public void scenario44A() {
-        answerAlways("Delete artefact", "[FCPR] The feature DevelopmentType was removed");
-        answer("Remove feature", "[FCPR] The feature TankSystemIntegration has no realisation");
+        answerAlways("Delete artefact", "[FCPR] The feature DevelopmentType was removed")
+                .because("Project Manager: the sections on the development type describe a decision the product line no longer "
+                        + "offers.");
+        // PS 2 (DES): the DES feature has no other realisation after the DES change (step 4)
+        answer("Remove feature", "[FCPR] The feature TankSystemIntegration has no realisation")
+                .because("Variability Engineer DES: without the conversion development type no car integrates a tank into an "
+                        + "existing chassis; the feature has no realisation left and no future use, so it is removed (CV2, which "
+                        + "selects it, gets it as deprecated).");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> removeFeature(model, "DevelopmentType"));
@@ -181,22 +191,26 @@ public class Scenario4Test extends KARaceIngTestBase {
         assertFalse(featureExists("Conversion"));
         assertFalse(featureExists("TankSystemIntegration"));
         assertFalse(existsIn(RequirementsSpecification.class, null, "DevelopmentType"));
-        Configuration cv2 = readConfiguration("CV2");
-        assertNull(configFeature(cv2, "Conversion"));
-        assertNull(configFeature(cv2, "TankSystemIntegration"));
+        assertRemovedFromConfigurations("DevelopmentType", "EV3", "CV2", "CV1");
+        assertRemovedFromConfigurations("NewDevelopment", "EV3", "CV1");
+        assertRemovedFromConfigurations("Conversion", "CV2");
+        assertRemovedFromConfigurations("TankSystemIntegration", "CV2");
     }
 
     /**
      * 4.4-B Retiring the FS2019 rule set (PRJ / CRASH). prj.FS2019 is removed with its rule baseline; CRASH
      * deletes the 2019 harness brackets and bracing joints and removes HarnessBracketDesign,
-     * LapBeltSeatOpening and MechanicallyAttachedBracing. The features are removed from the
-     * configuration of CV1 (an FS2019 car).
+     * LapBeltSeatOpening and MechanicallyAttachedBracing. The features are deprecated in the configuration of
+     * CV1 (an FS2019 car, the only one that selects them) and removed from the others.
      */
     @Test
     @DisplayName("4.4-B Retiring the FS2019 rule set (PRJ / CRASH)")
     public void scenario44B() {
-        answerAlways("Delete artefact", "[FCPR] The feature FS2019 was removed");
-        answerAlways("Delete artefact", "[FCPR] The feature", "was removed", "in the CRASH model");
+        answerAlways("Delete artefact", "[FCPR] The feature FS2019 was removed")
+                .because("Project Manager: the FS2019 rules are retired; their sections are no longer valid requirements.");
+        answerAlways("Delete artefact", "[FCPR] The feature", "was removed", "in the CRASH model")
+                .because("Crash Structure Engineer: the 2019 harness brackets and bracing joints are only needed for the retired rule "
+                        + "set.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> removeFeature(model, "FS2019"));
@@ -209,9 +223,8 @@ public class Scenario4Test extends KARaceIngTestBase {
         assertFalse(existsIn(RequirementsSpecification.class, null, "FS2019"));
         assertFalse(existsIn(CADDocument.class, "CRASH", "HarnessBracketDesign"));
         assertFalse(existsIn(CADDocument.class, "CRASH", "MechanicallyAttachedBracing"));
-        Configuration cv1 = readConfiguration("CV1");
-        assertNull(configFeature(cv1, "FS2019"));
-        assertNull(configFeature(cv1, "HarnessBracketDesign"));
+        assertRemovedFromConfigurations("FS2019", "CV1");
+        assertRemovedFromConfigurations("HarnessBracketDesign", "CV1");
         assertNotNull(configFeature(readConfiguration("EV3"), "FS2025"));
     }
 }

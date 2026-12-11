@@ -196,7 +196,8 @@ Putting all nine domain roots into one group would hide all but the first.
 | `CV1` | CV1 (19c, petrol) | 2 | 259 | 133 |
 
 **Contents:**
-- Each configuration is named after its car and contains *every* feature as a configuration `Feature` (`name`, `isSelected`), in
+- Each configuration is named after its car and contains *every* feature as a configuration `Feature` (`name`, `isSelected`;
+  `isDeprecated` is false everywhere, so it is not stored), in
   the order of the feature tree, with `PLVersion = 1`. This is the state `feature2config` produces,
   since it adds every new feature to every configuration.
 - Open design decisions are completed with the example completion from the configuration files, so

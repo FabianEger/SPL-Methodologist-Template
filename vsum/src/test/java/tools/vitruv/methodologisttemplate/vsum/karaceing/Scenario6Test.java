@@ -2,7 +2,6 @@ package tools.vitruv.methodologisttemplate.vsum.karaceing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
@@ -143,7 +142,11 @@ public class Scenario6Test extends KARaceIngTestBase {
     @Test
     @DisplayName("6.2-A VDC Simulink model replaced by C++ (SIM / KIN)")
     public void scenario62A() {
-        answer("Remove feature", "[FCPR] The feature KinematicsForTyreModel has no realisation");
+        // PS 2 (KIN): the KIN feature has no realisation left after the KIN change (step 3b)
+        answer("Remove feature", "[FCPR] The feature KinematicsForTyreModel has no realisation")
+                .because("Variability Engineer KIN: the kinematics tables existed only to feed the Simulink tyre model; the C++ "
+                        + "controller reads its parameters from its own file, so the option has no purpose any more (EV3 and CV1, "
+                        + "which select it, get it as deprecated).");
         answerRemainingDialogsWithDefaults();
 
         change(List.of(SimulinkModel.class), view -> {
@@ -158,7 +161,7 @@ public class Scenario6Test extends KARaceIngTestBase {
         boolean featureStillExists = read(List.of(UVLModel.class),
                 view -> KARaceIngUtil.findFeature(root(view, UVLModel.class), "KinematicsForTyreModel") != null);
         assertFalse(featureStillExists);
-        assertNull(configFeature(readConfiguration("EV3"), "KinematicsForTyreModel"));
+        assertRemovedFromConfigurations("KinematicsForTyreModel", "EV3", "CV1");
     }
 
     /**
@@ -201,12 +204,15 @@ public class Scenario6Test extends KARaceIngTestBase {
     /**
      * 6.3-A Backfire relief analysis (THERMO). THERMO deletes the backfire relief analysis (the relief valve in
      * DES is kept), then the Variability Engineer removes thermo.BackfireProtection and its realisation.
-     * CV2 no longer contains the feature.
+     * The feature is deprecated in the configuration of CV2 (the only car that selects it).
      */
     @Test
     @DisplayName("6.3-A Backfire relief analysis (THERMO)")
     public void scenario63A() {
-        answerAlways("Delete artefact", "[FCPR] The feature BackfireProtection was removed");
+        answerAlways("Delete artefact", "[FCPR] The feature BackfireProtection was removed")
+                .because("Variability Engineer THERMO: with the relief analysis gone, backfire protection is no longer an analysed "
+                        + "option; its remaining thermal artefacts are deleted with it (the relief valve of DES is not traced to "
+                        + "the feature and stays).");
         answerRemainingDialogsWithDefaults();
 
         removeElement(ThermalAnalysisModel.class, null, "BackfireReliefAnalysis");
@@ -214,30 +220,67 @@ public class Scenario6Test extends KARaceIngTestBase {
 
         assertFalse(existsIn(ThermalAnalysisModel.class, null, "BackfireProtection"));
         assertTrue(existsIn(CADDocument.class, "DES", "ReliefValveAndFlameArrestor"), "kept in DES");
-        assertNull(configFeature(readConfiguration("CV2"), "BackfireProtection"));
+        assertRemovedFromConfigurations("BackfireProtection", "CV2");
     }
 
     /**
-     * 6.4-A CV1-chassis adapter (DES / THERMO). DES deletes the adapter frame (keeping the feature for now);
-     * the Thermodynamics Engineer is notified about the overlapping engine-conversion analysis (overlap CPR); the
-     * Variability Engineer THERMO
-     * removes thermo.EngineConversionToHydrogen and its realisation. CV2 no longer contains the feature.
+     * 6.4-A CV1-chassis adapter (DES / THERMO). DES deletes the adapter frame (step 1); it was the only DES
+     * realisation of des.TankSystemIntegration, and the Variability Engineer DES keeps the feature (6.1 step 2b: the
+     * frame will be redesigned). The overlap CPR notifies the Thermodynamics Engineer about the overlapping
+     * engine-conversion analysis, who adapts the THERMO model (step 2): the conversion system with its analysis is
+     * deleted. The reverse Feature CPR then asks the Variability Engineer THERMO about thermo.EngineConversionToHydrogen,
+     * which has no realisation in THERMO any more: it is removed (step 3). CV2 selects it: the feature is deprecated in
+     * its configuration (VitruvOCL D1, step 3').
      */
     @Test
     @DisplayName("6.4-A CV1-chassis adapter (DES / THERMO)")
     public void scenario64A() {
-        answer("Keep feature", "[FCPR] The feature TankSystemIntegration has no realisation");
-                answerAlways("Delete artefact", "[FCPR] The feature EngineConversionToHydrogen was removed");
+        answer("Keep feature", "[FCPR] The feature TankSystemIntegration has no realisation")
+                .because("Variability Engineer DES: integrating the tank into an existing chassis stays an option of the product "
+                        + "line (CV2 uses it); the adapter frame will be redesigned, so the feature is kept although it has no "
+                        + "realisation for now.");
+        // PS 2 (THERMO): the THERMO feature has no realisation left after the THERMO change (step 3)
+        answer("Remove feature", "[FCPR] The feature EngineConversionToHydrogen has no realisation")
+                .because("Variability Engineer THERMO: without the adapter frame the conversion of the CV1 chassis is no longer "
+                        + "built, and the Thermodynamics Engineer has deleted its analysis; the option is removed from the THERMO "
+                        + "feature model.");
         answerRemainingDialogsWithDefaults();
 
         removeElement(CADDocument.class, "DES", "CV1ChassisAdapterFrame");
-        changeFeatureModel(model -> removeFeature(model, "EngineConversionToHydrogen"));
+        assertNotified("Thermodynamics Engineer", "CV1ChassisAdapterFrame", "was removed", "EngineConversionAnalysis");
+        assertTrue(artefactsOf("TankSystemIntegration", "des.cad").isEmpty(), "TankSystemIntegration kept without realisation");
+        // the Thermodynamics Engineer deletes the conversion system and its analysis
+        removeElement(ThermalAnalysisModel.class, null, "EngineConversionToHydrogen");
 
         assertFalse(existsIn(ThermalAnalysisModel.class, null, "EngineConversionAnalysis"));
-        assertFalse(existsIn(ThermalAnalysisModel.class, null, "EngineConversionToHydrogen"));
-        assertNotified("Thermodynamics Engineer", "CV1ChassisAdapterFrame", "was removed", "EngineConversionAnalysis");
-        assertTrue(existsIn(CADDocument.class, "DES", "HydrogenConversionParts"), "kept (no 1:1 counterpart of the analysis)");
-        assertNull(configFeature(readConfiguration("CV2"), "EngineConversionToHydrogen"));
-        assertTrue(artefactsOf("TankSystemIntegration", "des.cad").isEmpty(), "TankSystemIntegration kept without realisation");
+        boolean featureStillExists = read(List.of(UVLModel.class),
+                view -> KARaceIngUtil.findFeature(root(view, UVLModel.class), "EngineConversionToHydrogen") != null);
+        assertFalse(featureStillExists, "thermo.EngineConversionToHydrogen removed");
+        assertTrue(existsIn(CADDocument.class, "DES", "HydrogenConversionParts"), "kept (traced to des.CombustionEngine)");
+        assertRemovedFromConfigurations("EngineConversionToHydrogen", "CV2");
+    }
+
+    /**
+     * 6.1-E Noise test (VAL / THERMO). VAL removes the noise test from the test bench (step 1); it was the only
+     * realisation of val.NoiseTest. The reverse Feature CPR removes the trace link (2a) and asks the Variability
+     * Engineer VAL about the feature without realisation (2b): it is kept. The exhaust system of THERMO overlaps the
+     * test; the overlap CPR notifies the Thermodynamics Engineer (2c), who does not change THERMO.
+     */
+    @Test
+    @DisplayName("6.1-E Noise test (VAL / THERMO)")
+    public void scenario61E() {
+        answer("Keep feature", "[FCPR] The feature NoiseTest has no realisation")
+                .because("Variability Engineer VAL: the noise test is required by the rules for every combustion car; the test "
+                        + "case is rewritten for the new test bench, so the feature stays and the missing realisation is accepted "
+                        + "until then.");
+        answerRemainingDialogsWithDefaults();
+
+        removeElement(TestBenchConfiguration.class, null, "NoiseTest");
+
+        assertTrue(artefactsOf("NoiseTest", "val.testbench").isEmpty(), "trace link of the removed test removed");
+        boolean featureStillExists = read(List.of(UVLModel.class),
+                view -> KARaceIngUtil.findFeature(root(view, UVLModel.class), "NoiseTest") != null);
+        assertTrue(featureStillExists, "val.NoiseTest kept");
+        assertNotified("Thermodynamics Engineer", "NoiseTest", "was removed", "ExhaustSystem");
     }
 }

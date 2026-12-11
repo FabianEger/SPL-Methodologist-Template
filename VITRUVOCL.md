@@ -83,6 +83,14 @@ constraints) print its name directly with `{self.name}`. Every message thus cont
 | `C1_FeatureInEveryConfiguration` | `UVLPackage::Feature` | every feature has a corresponding configuration feature, with its name, in every configuration (`~`) | the feature (the configuration cannot be named: the missing configuration feature has no instance) |
 | `C2_ConfigurationFeatureInFeatureModel` | `configurationPackage::Feature` | every configuration feature corresponds to the feature of that name (`~`) | the configuration feature |
 | `C3_ConfigurationNameUnique` | `configurationPackage::Configuration` | every configuration has a non-empty name that no other configuration has | – (the configuration) |
+| `D1_SelectedFeatureNotDeprecated` (CRITICAL) | `configurationPackage::Feature` | a selected configuration feature is not deprecated (the product uses a feature that was removed from the feature model) | the deprecated feature |
+| `D2_NoUnselectedDeprecatedFeature` (MAJOR) | `configurationPackage::Feature` | an unselected configuration feature is not deprecated (a deprecated feature was deselected instead of removed) | the deprecated feature |
+
+**Deprecated features (D1, D2).** When a feature is removed from the feature model, the removal ConfigCPR
+(`FeatureEvolutionToConfig`) keeps its configuration feature in the configurations that select it and marks it as
+deprecated (`isDeprecated`); in the other configurations it removes it. The correspondence is removed in both cases. C2 does not apply to deprecated features. The tree rules impose nothing on them (no feature of
+their name is left in the feature model), and no cross-tree constraint names them (the constraint CPR deletes or
+changes such constraints). A configuration is up to date again once its deprecated features are removed.
 
 Groups that became empty (a feature was removed; `KARACEING.md`, open question 2) impose nothing. Optional groups
 impose nothing beyond T2. A feature missing from a configuration is reported by C1 (the tree rules are stated on the
@@ -139,13 +147,13 @@ tautology in the source model. It is generated like all others and is always sat
 | Where | What |
 |---|---|
 | `FeatureModelConstraints` (vsum tests) | registers the VSUM, evaluates both files, returns a `Report` (constraints, not evaluable ones, violations with severity and message, time) |
-| `FeatureModelConstraintsTest` (10 tests) | the initial state satisfies all 122 constraints, all evaluate; each tree rule (T1–T6, C1–C3) and a generated cross-tree constraint detects a configuration that breaks it, and the violation names the configuration |
+| `FeatureModelConstraintsTest` (11 tests) | the initial state satisfies all 124 constraints, all evaluate; each tree rule (T1–T6, C1–C3, D1–D2) and a generated cross-tree constraint detects a configuration that breaks it, and the violation names the configuration |
 | `ConstraintStore` | every test works on copies of the two files in the storage folder of its VSUM (`<storage>/constraints`): the constraint store, which scenarios 2 and 5 change (add / remove invariants; new constraints in the syntax of the role models are translated like `oclgen.py`) |
 | `Scenario2Test`, `Scenario5Test` | executable (section 5) |
 | `KARaceIngTestBase` | after every KA-RaceIng test the configurations are checked; the summary is printed (`[VitruvOCL] …`) and written as `ocl.json` into the snapshot (`-Dkaraceing.snapshotDir`); `-Dkaraceing.ocl=false` switches it off |
-| explorer (`docs/initial_state_explorer.html`) | panel "Feature-model constraints checked with VitruvOCL": all 122 constraints with their OCL#, filter (tree structure / cross-tree / violated in a scenario), links from feature names to the instances and from violations to the scenarios, the 13 value comparisons that are not checked and the results of `FeatureModelConstraintsTest`; every scenario shows its check result, and scenarios that leave an invalid configuration are marked ⚠; scenarios 2 and 5 show the constraint change (OCL#), the configurations it rejects, the checks before and after, and the affected artefacts |
+| explorer (`docs/initial_state_explorer.html`) | panel "Feature-model constraints checked with VitruvOCL": all 124 constraints with their OCL#, filter (tree structure / cross-tree / violated in a scenario), links from feature names to the instances and from violations to the scenarios, the 13 value comparisons that are not checked and the results of `FeatureModelConstraintsTest`; every scenario shows its check result, and scenarios that leave an invalid configuration are marked ⚠; scenarios 2 and 5 show the constraint change (OCL#), the configurations it rejects, the checks before and after, and the affected artefacts |
 
-One evaluation of all 122 constraints takes about two seconds on the initial state.
+One evaluation of all 124 constraints takes about two seconds on the initial state.
 
 ### Results of the scenario tests
 

@@ -1,0 +1,1468 @@
+{
+ "1.1": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "VE domain 1",
+    "what": "adds a feature to the UVL model of domain 1"
+   },
+   {
+    "step": "2a",
+    "who": "SS engineer 1",
+    "what": "mismatch PS / SS domain 1 (resolved: the Feature CPRs create or map the realising artefact)"
+   },
+   {
+    "step": "2b",
+    "who": "SS engineer 1",
+    "what": "trace link missing (resolved: the Feature CPRs add it)"
+   },
+   {
+    "step": "2c",
+    "who": "Configuration manager",
+    "what": "earlier products do not reflect the feature (ConfigCPRs add it, not selected)"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "1.1-A",
+    "shown": {
+     "1": [
+      "step 1: PS(PRJ) add FS2026 (by stakeholder)"
+     ],
+     "2a": [
+      "step 1: SS(PRJ) add FS2026 (by CPR)"
+     ],
+     "2b": [
+      "step 1: MAP(PRJ) map FS2026 - FS2026"
+     ],
+     "2c": [
+      "step 1: CFG add FS2026"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "1.1-B",
+    "shown": {
+     "1": [
+      "step 1: PS(DES) add TankLiftingDevice (by stakeholder)"
+     ],
+     "2a": [
+      "step 1: SS(DES) add TankLiftingDevice (by CPR)"
+     ],
+     "2b": [
+      "step 1: MAP(DES) map TankLiftingDevice - TankLiftingDevice"
+     ],
+     "2c": [
+      "step 1: CFG add TankLiftingDevice"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "1.1-C",
+    "shown": {
+     "1": [
+      "step 1: PS(DES) add PouchCellPackaging (by stakeholder)"
+     ],
+     "2a": [
+      "step 1: dialog \u201cDo you want to map the new feature PouchCellPackaging to an existing element of the DES CAD model or to a new \u2026\u201d \u2192 Existing"
+     ],
+     "2b": [
+      "step 1: MAP(DES) map PouchCellPackaging - CellFixationSketch"
+     ],
+     "2c": [
+      "step 1: CFG add PouchCellPackaging"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [
+   "1.2-A",
+   "1.2-B",
+   "1.2-C",
+   "1.3-A",
+   "1.3-B",
+   "1.3-C",
+   "1.4-A",
+   "2.1-H",
+   "5.1-A"
+  ],
+  "affects_ps2": false
+ },
+ "1.2": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "VE domain 1",
+    "what": "adds a feature to the UVL model of domain 1"
+   },
+   {
+    "step": "2",
+    "who": "SS engineer 1",
+    "what": "implements the feature and adds the trace link"
+   },
+   {
+    "step": "3",
+    "who": "SS engineer 2",
+    "what": "has semantically overlapping artefacts but does not know the change (overlap CPRs notify or adapt)"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "1.2-A",
+    "shown": {
+     "1": [
+      "step 1: PS(ELEC) add HydrogenGrounding (by stakeholder)"
+     ],
+     "2": [
+      "step 1: MAP(ELEC) map HydrogenGrounding - HydrogenGrounding"
+     ],
+     "3": [
+      "step 1: NOTE(DES) notify HydrogenGrounding (Circuit) was added to SDCHydrogen (elec.electrical, Electrical Engineer), which overlaps with your BrakeOverTravelSwitch (des.cad). Check whe",
+      "step 1: NOTE(DES) notify HydrogenGrounding (Circuit) was added to SDCHydrogen (elec.electrical, Electrical Engineer), which overlaps with your HydrogenTank (des.cad). Check whether Hydr",
+      "step 2: NOTE(KIN) notify HydrogenTank (des.cad) changed (HydrogenGroundingLug added). Mass 1.7663 kg. It overlaps with your SuspensionAdaptationForTankMass: the unsprung / rotating mass",
+      "step 2: NOTE(THERMO) notify The geometry of HydrogenStorageSystem (des.cad) changed (HydrogenGroundingLug added): mass 3.3363 kg, heat capacity 1534.7 J/K. It overlaps with your HydrogenVe",
+      "step 2: NOTE(DES) notify The BOM item DES-HydrogenTank specifies the material Steel (material CFRP -> Steel). Updated HydrogenTank: HydrogenGroundingLug CFRP -> Steel. Check strength an",
+      "step 2: SS(DES) change HydrogenGroundingLug (by CPR)"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "1.2-B",
+    "shown": {
+     "1": [
+      "step 1: PS(DES) add H2DebrisShield (by stakeholder)"
+     ],
+     "2": [
+      "step 1: MAP(DES) map H2DebrisShield - H2DebrisShield",
+      "step 2: MAP(DES) map H2DebrisShield - MountingPoint1",
+      "step 2: MAP(DES) map H2DebrisShield - MountingPoint2",
+      "step 2: MAP(DES) map H2DebrisShield - MountingPoint3",
+      "step 2: MAP(DES) map H2DebrisShield - MountingPoint4"
+     ],
+     "3": [
+      "step 1: NOTE(THERMO) notify The geometry of HydrogenStorageSystem (des.cad) changed (H2DebrisShield added): mass 3.3363 kg, heat capacity 1534.7 J/K. It overlaps with your HydrogenVentilat",
+      "step 1: NOTE(CRASH) notify HydrogenStorageSystem (des.cad) changed (H2DebrisShield added). Mass 3.3363 kg. It overlaps with your PrimaryStructure (shared space); check whether your model ",
+      "step 2: NOTE(THERMO) notify The geometry of HydrogenStorageSystem (des.cad) changed (MountingPoint1 added): mass 3.3363 kg, heat capacity 1534.7 J/K. It overlaps with your HydrogenVentilat",
+      "step 2: NOTE(THERMO) notify The geometry of HydrogenStorageSystem (des.cad) changed (MountingPoint2 added): mass 3.3363 kg, heat capacity 1534.7 J/K. It overlaps with your HydrogenVentilat",
+      "step 2: NOTE(THERMO) notify The geometry of HydrogenStorageSystem (des.cad) changed (MountingPoint3 added): mass 3.3363 kg, heat capacity 1534.7 J/K. It overlaps with your HydrogenVentilat",
+      "step 2: NOTE(THERMO) notify The geometry of HydrogenStorageSystem (des.cad) changed (MountingPoint4 added): mass 3.3363 kg, heat capacity 1534.7 J/K. It overlaps with your HydrogenVentilat",
+      "step 2: NOTE(CRASH) notify HydrogenStorageSystem (des.cad) changed (MountingPoint1 added). Mass 3.3363 kg. It overlaps with your PrimaryStructure (shared space); check whether your model ",
+      "step 2: NOTE(CRASH) notify HydrogenStorageSystem (des.cad) changed (MountingPoint2 added). Mass 3.3363 kg. It overlaps with your PrimaryStructure (shared space); check whether your model ",
+      "step 2: NOTE(CRASH) notify HydrogenStorageSystem (des.cad) changed (MountingPoint3 added). Mass 3.3363 kg. It overlaps with your PrimaryStructure (shared space); check whether your model ",
+      "step 2: NOTE(CRASH) notify HydrogenStorageSystem (des.cad) changed (MountingPoint4 added). Mass 3.3363 kg. It overlaps with your PrimaryStructure (shared space); check whether your model "
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "1.2-C",
+    "shown": {
+     "1": [
+      "step 1: PS(ELEC) add SharedTemperatureSensors (by stakeholder)"
+     ],
+     "2": [
+      "step 1: MAP(ELEC) map SharedTemperatureSensors - SharedTemperatureSensors"
+     ],
+     "3": [
+      "step 1: NOTE(SIM) notify SharedTemperatureSensors (Circuit) was added to CellTemperatureMonitoring (elec.electrical), which overlaps with your CellTemperatureDerating. Check whether the"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [
+   "1.1-B",
+   "1.3-A",
+   "1.3-B",
+   "1.3-C",
+   "1.4-A"
+  ],
+  "affects_ps2": false
+ },
+ "1.3": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "VE domain 1",
+    "what": "adds a feature to the UVL model of domain 1"
+   },
+   {
+    "step": "2",
+    "who": "SS engineer 1",
+    "what": "implements the feature and adds the trace link"
+   },
+   {
+    "step": "3",
+    "who": "SS engineer 2",
+    "what": "adapts the solution space of domain 2"
+   },
+   {
+    "step": "4a",
+    "who": "PS engineer 2",
+    "what": "the SS-2 change is not reflected in the UVL model of domain 2 (reverse FCPR: new feature in PS 2)"
+   },
+   {
+    "step": "4b",
+    "who": "PS engineer 2",
+    "what": "the SS-2 change has a feature in PS 2 but no trace link (reverse FCPR: trace link to a feature of domain 2)"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "1.3-A",
+    "shown": {
+     "1": [
+      "step 1: PS(DES) add TankDefuellingSystem (by stakeholder)"
+     ],
+     "2": [
+      "step 1: MAP(DES) map TankDefuellingSystem - TankDefuellingSystem",
+      "step 2: MAP(DES) map TankDefuellingSystem - ManualValve",
+      "step 2: MAP(DES) map TankDefuellingSystem - MaximatorPort"
+     ],
+     "3": [
+      "step 3: SS(ELEC) add ValvePowerSupply (by stakeholder)"
+     ],
+     "4a": [
+      "step 3: PS(ELEC) add ValvePowerSupply (by CPR)",
+      "step 3: dialog \u201c[FCPR] The new Device ValvePowerSupply in the ELEC model has no feature. Every artefact must correspond to a f\u2026\u201d \u2192 New feature"
+     ],
+     "4b": []
+    },
+    "complete": true
+   },
+   {
+    "instance": "1.3-B",
+    "shown": {
+     "1": [
+      "step 1: PS(CRASH) add StructuralSidePod (by stakeholder)"
+     ],
+     "2": [
+      "step 1: MAP(CRASH) map StructuralSidePod - StructuralSidePod"
+     ],
+     "3": [
+      "step 2: SS(DES) add SidePodTankAssembly (by stakeholder)"
+     ],
+     "4a": [],
+     "4b": [
+      "step 2: MAP(DES) map SidePodMounting - SidePodTankAssembly"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "1.3-C",
+    "shown": {
+     "1": [
+      "step 1: PS(THERMO) add H2VentLines (by stakeholder)"
+     ],
+     "2": [
+      "step 1: MAP(THERMO) map H2VentLines - H2VentLines"
+     ],
+     "3": [
+      "step 2: SS(DES) add VentLineRouting (by stakeholder)"
+     ],
+     "4a": [],
+     "4b": [
+      "step 2: MAP(DES) map HydrogenStorageSystem - VentLineRouting"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [],
+  "affects_ps2": true
+ },
+ "1.4": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "VE domain 1",
+    "what": "adds a feature to the UVL model of domain 1"
+   },
+   {
+    "step": "3",
+    "who": "SS engineer 2",
+    "what": "adapts the solution space of domain 2"
+   },
+   {
+    "step": "3\u2032",
+    "who": "PS engineer 2",
+    "what": "adds a feature to the UVL model of domain 2"
+   },
+   {
+    "step": "4",
+    "who": "Configuration manager",
+    "what": "earlier products do not reflect the change"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "1.4-A",
+    "shown": {
+     "1": [
+      "step 1: PS(DES) add SingleTank (by stakeholder)",
+      "step 1: PS(DES) add TwoTanks (by stakeholder)"
+     ],
+     "3": [
+      "step 2: SS(ELEC) add SecondTankValveRelay (by CPR)"
+     ],
+     "3\u2032": [
+      "step 2: PS(ELEC) add SecondTankValveRelay (by stakeholder)"
+     ],
+     "4": [
+      "step 1: CFG add SingleTank",
+      "step 1: CFG add TwoTanks",
+      "step 2: CFG add SecondTankValveRelay"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [
+   "1.3-A"
+  ],
+  "affects_ps2": true
+ },
+ "2.1": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "VE domain 1",
+    "what": "adds a constraint"
+   },
+   {
+    "step": "2c",
+    "who": "Configuration manager",
+    "what": "earlier products are no longer valid (VitruvOCL)"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "2.1-A",
+    "shown": {
+     "1": [
+      "added S21A: prj.Hydrogen => prj.MaxVehicleMass == 200"
+     ],
+     "2c": []
+    },
+    "complete": true
+   },
+   {
+    "instance": "2.1-B",
+    "shown": {
+     "1": [
+      "added S21B: !prj.Hydrogen => prj.MaxVehicleMass == 170"
+     ],
+     "2c": []
+    },
+    "complete": true
+   },
+   {
+    "instance": "2.1-C",
+    "shown": {
+     "1": [
+      "added S21C: prj.FS2025 => thermo.MinTemperatureResistance == 100"
+     ],
+     "2c": []
+    },
+    "complete": true
+   },
+   {
+    "instance": "2.1-D",
+    "shown": {
+     "1": [
+      "added S21D: prj.Hydrogen => des.SidePodMounting"
+     ],
+     "2c": [
+      "VitruvOCL newly violated: CV2: S21D"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "2.1-E",
+    "shown": {
+     "1": [
+      "added S21E: thermo.HydrogenCombustion => thermo.WaterInjection"
+     ],
+     "2c": [
+      "VitruvOCL newly violated: CV2: S21E"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "2.1-F",
+    "shown": {
+     "1": [
+      "added S21F: prj.Electric => sim.VehicleDynamicsControl"
+     ],
+     "2c": [
+      "VitruvOCL newly violated: EV3: S21F"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "2.1-G",
+    "shown": {
+     "1": [
+      "added S21G: aero.AeroBalance & prj.Hydrogen => aero.AeroBalance == 65"
+     ],
+     "2c": []
+    },
+    "complete": true
+   },
+   {
+    "instance": "2.1-H",
+    "shown": {
+     "1": [
+      "added S21H: prj.FS2023 | prj.FS2024 => crash.MechanicallyAttachedBracing"
+     ],
+     "2c": [
+      "VitruvOCL newly violated: EV3: C001",
+      "VitruvOCL newly violated: EV3: C002",
+      "VitruvOCL newly violated: EV3: C003",
+      "VitruvOCL newly violated: EV3: C013",
+      "VitruvOCL newly violated: EV3: C017",
+      "VitruvOCL newly violated: EV3: C019",
+      "VitruvOCL newly violated: EV3: C020",
+      "VitruvOCL newly violated: EV3: C021",
+      "VitruvOCL newly violated: EV3: C022",
+      "VitruvOCL newly violated: EV3: C024",
+      "VitruvOCL newly violated: EV3: C025",
+      "VitruvOCL newly violated: EV3: C026",
+      "VitruvOCL newly violated: EV3: C027",
+      "VitruvOCL newly violated: EV3: C028",
+      "VitruvOCL newly violated: EV3: C035",
+      "VitruvOCL newly violated: EV3: C044",
+      "VitruvOCL newly violated: EV3: C055",
+      "VitruvOCL newly violated: EV3: S21H"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [],
+  "affects_ps2": false
+ },
+ "3.1": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "SS engineer 1",
+    "what": "adds an artefact to the solution space of domain 1"
+   },
+   {
+    "step": "2a/2b",
+    "who": "VE domain 1",
+    "what": "the artefact is not mapped to a feature (reverse FCPR: trace link)"
+   },
+   {
+    "step": "2c",
+    "who": "SS engineer 2",
+    "what": "overlapping artefacts in domain 2 (overlap CPRs notify or adapt)"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "3.1-A",
+    "shown": {
+     "1": [
+      "step 1: SS(ELEC) add XPulseInverter (by stakeholder)"
+     ],
+     "2a/2b": [
+      "step 1: MAP(ELEC) map XPulseInverter - XPulseInverter"
+     ],
+     "2c": [
+      "step 1: NOTE(SIM) notify New block TractionSystemControl/XPulseInverter for the device XPulseInverter (elec.electrical): no signals. Implement its control logic, connect the signals and",
+      "step 1: NOTE(DES) notify XPulseInverter (Device) was added to HighVoltage (elec.electrical, Electrical Engineer), which overlaps with your TractionMotor (des.cad). Check whether Tractio",
+      "step 1: SS(SIM) add XPulseInverter (by CPR)",
+      "step 1: SS(SIM) change XPulseInverter (by CPR)"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "3.1-B",
+    "shown": {
+     "1": [
+      "step 1: SS(CRASH) add NoseLidarBracket (by stakeholder)"
+     ],
+     "2a/2b": [
+      "step 1: MAP(CRASH) map AntiIntrusionPlate - NoseLidarBracket"
+     ],
+     "2c": [
+      "step 1: NOTE(AERO) notify AntiIntrusionPlate (crash.cad) changed (NoseLidarBracket added). It overlaps with your AeroDevices. No automatic transfer into the aerodynamics models takes pla"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "3.1-C",
+    "shown": {
+     "1": [
+      "step 1: SS(SIM) add ROS2StateMachineNode (by stakeholder)",
+      "step 2: SS(SIM) add ROS2SafetyMonitorNode (by stakeholder)"
+     ],
+     "2a/2b": [
+      "step 1: MAP(SIM) map ASStateMachine - ROS2StateMachineNode",
+      "step 2: MAP(SIM) map ASFunctionalSafety - ROS2SafetyMonitorNode"
+     ],
+     "2c": [
+      "step 1: NOTE(ELEC) notify ROS2StateMachineNode (Block) was added to ASStateMachine (sim.simulink, Simulation Engineer), which overlaps with your AutonomousSystemElectrics (elec.electrica",
+      "step 2: NOTE(DES) notify ROS2SafetyMonitorNode (Block) was added to ASFunctionalSafety (sim.simulink, Simulation Engineer), which overlaps with your AutonomousBrakeHardware (des.cad). C",
+      "step 2: NOTE(DES) notify ROS2SafetyMonitorNode (Block) was added to ASFunctionalSafety (sim.simulink, Simulation Engineer), which overlaps with your EmergencyBrakeSystem (des.cad). Chec"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "3.1-D",
+    "shown": {
+     "1": [
+      "step 1: SS(DES) add AnalogManometer (by stakeholder)"
+     ],
+     "2a/2b": [
+      "step 1: MAP(DES) map PressureRegulator - AnalogManometer"
+     ],
+     "2c": [
+      "step 1: NOTE(THERMO) notify The geometry of HydrogenStorageSystem (des.cad) changed (AnalogManometer added): mass 3.3363 kg, heat capacity 1534.7 J/K. It overlaps with your HydrogenVentila",
+      "step 1: NOTE(ELEC) notify HydrogenTank (des.cad) changed (AnalogManometer added). It overlaps with your SDCHydrogen: check whether the electrical design has to be adapted. Contact: Desig",
+      "step 1: NOTE(KIN) notify HydrogenTank (des.cad) changed (AnalogManometer added). Mass 1.7663 kg. It overlaps with your SuspensionAdaptationForTankMass: the unsprung / rotating mass chan"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [
+   "1.2-B",
+   "1.3-A",
+   "3.2-A",
+   "3.2-B",
+   "3.2-C",
+   "3.3-A",
+   "3.4-A",
+   "3.4-B"
+  ],
+  "affects_ps2": false
+ },
+ "3.2": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "SS engineer 1",
+    "what": "adds an artefact to the solution space of domain 1"
+   },
+   {
+    "step": "2",
+    "who": "SS engineer 2",
+    "what": "adapts the solution space of domain 2"
+   },
+   {
+    "step": "3a",
+    "who": "VE domain 2",
+    "what": "the SS-2 artefact is not mapped to a PS-2 feature (reverse FCPR: trace link)"
+   },
+   {
+    "step": "3b",
+    "who": "VE domain 2",
+    "what": "the SS-2 artefact has no feature in PS 2 (reverse FCPR: new feature)"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "3.2-A",
+    "shown": {
+     "1": [
+      "step 1: SS(SIM) add RealTimeCellModel (by stakeholder)"
+     ],
+     "2": [
+      "step 2: SS(ELEC) add CellDataCANInterface (by stakeholder)"
+     ],
+     "3a": [
+      "step 2: MAP(ELEC) map BatteryManagementSystem - CellDataCANInterface"
+     ],
+     "3b": []
+    },
+    "complete": true
+   },
+   {
+    "instance": "3.2-B",
+    "shown": {
+     "1": [
+      "step 1: SS(KIN) add TankMassSuspensionSetup (by stakeholder)"
+     ],
+     "2": [
+      "step 2: SS(DES) add LoweredTankPosition (by stakeholder)"
+     ],
+     "3a": [
+      "step 2: MAP(DES) map SidePodMounting - LoweredTankPosition"
+     ],
+     "3b": []
+    },
+    "complete": true
+   },
+   {
+    "instance": "3.2-C",
+    "shown": {
+     "1": [
+      "step 1: SS(THERMO) add WaterInjectionModel (by stakeholder)"
+     ],
+     "2": [
+      "step 2: SS(DES) add InjectorBosses (by stakeholder)",
+      "step 3: SS(DES) add WaterTank (by stakeholder)"
+     ],
+     "3a": [
+      "step 2: MAP(DES) map IntakeSystem - InjectorBosses"
+     ],
+     "3b": [
+      "step 3: PS(DES) add WaterTank (by CPR)"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [],
+  "affects_ps2": true
+ },
+ "3.3": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "SS engineer 1",
+    "what": "adds an artefact to the solution space of domain 1"
+   },
+   {
+    "step": "2",
+    "who": "VE domain 1",
+    "what": "adds a feature for it to the UVL model of domain 1"
+   },
+   {
+    "step": "3",
+    "who": "Configuration manager",
+    "what": "earlier products do not reflect the change"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "3.3-A",
+    "shown": {
+     "1": [
+      "step 1: SS(DES) add AccumulatorMounting (by stakeholder)"
+     ],
+     "2": [
+      "step 1: PS(DES) add AccumulatorMounting (by CPR)"
+     ],
+     "3": [
+      "step 1: CFG add AccumulatorMounting",
+      "VitruvOCL after the scenario: EV3: T3_MandatoryChildrenSelected"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [
+   "1.2-B",
+   "1.3-A",
+   "3.1-A"
+  ],
+  "affects_ps2": false
+ },
+ "3.4": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "SS engineer 1",
+    "what": "adds an artefact to the solution space of domain 1"
+   },
+   {
+    "step": "2",
+    "who": "SS engineer 2",
+    "what": "adapts the solution space of domain 2"
+   },
+   {
+    "step": "3",
+    "who": "PS engineer 2",
+    "what": "adds a feature to the UVL model of domain 2"
+   },
+   {
+    "step": "4",
+    "who": "Configuration manager",
+    "what": "earlier products do not reflect the change"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "3.4-A",
+    "shown": {
+     "1": [
+      "step 1: SS(ELEC) add MergedComputeUnit (by stakeholder)"
+     ],
+     "2": [
+      "step 1: SS(SIM) add MergedComputeUnit (by CPR)",
+      "step 2: SS(SIM) add ComputePlatform (by CPR)"
+     ],
+     "3": [
+      "step 2: PS(SIM) add ComputePlatform (by stakeholder)",
+      "step 3: PS(SIM) add SeparateCarPCAndMCU (by stakeholder)",
+      "step 3: PS(SIM) add MergedComputeUnit (by stakeholder)"
+     ],
+     "4": [
+      "step 2: CFG add ComputePlatform",
+      "step 3: CFG add SeparateCarPCAndMCU",
+      "step 3: CFG add MergedComputeUnit",
+      "VitruvOCL after the scenario: CV1: T3_MandatoryChildrenSelected",
+      "VitruvOCL after the scenario: CV2: T3_MandatoryChildrenSelected",
+      "VitruvOCL after the scenario: EV3: T3_MandatoryChildrenSelected"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "3.4-B",
+    "shown": {
+     "1": [
+      "step 1: SS(CRASH) add Halfcoque (by stakeholder)",
+      "step 2: SS(CRASH) add SteelRearFrame (by stakeholder)"
+     ],
+     "2": [
+      "step 3: SS(DES) add FrameMountingPoints (by stakeholder)"
+     ],
+     "3": [
+      "step 4: PS(DES) add FrameMountedTank (by stakeholder)"
+     ],
+     "4": [
+      "step 4: CFG add FrameMountedTank"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [
+   "1.3-A",
+   "3.2-C"
+  ],
+  "affects_ps2": true
+ },
+ "4.1": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "VE domain 1",
+    "what": "removes a feature of domain 1"
+   },
+   {
+    "step": "2a/2b",
+    "who": "SS engineer 1",
+    "what": "realising artefacts / trace links of the removed feature (Feature CPR: delete or re-map)"
+   },
+   {
+    "step": "2c",
+    "who": "Configuration manager",
+    "what": "earlier products select the removed feature (ConfigCPR: deprecated, VitruvOCL D1)"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "4.1-A",
+    "shown": {
+     "1": [
+      "step 1: PS(KIN) remove UprightMassReduction (by stakeholder)"
+     ],
+     "2a/2b": [
+      "step 1: dialog \u201c[FCPR] The feature UprightMassReduction was removed. What should happen with its realisation UprightMassReduct\u2026\u201d \u2192 Keep artefact and map it to Suspension",
+      "step 1: MAP(KIN) unmap UprightMassReduction - UprightMassReduction"
+     ],
+     "2c": [
+      "step 1: CFG deprecate UprightMassReduction",
+      "VitruvOCL after the scenario: CV1: D1_SelectedFeatureNotDeprecated",
+      "VitruvOCL after the scenario: CV2: D1_SelectedFeatureNotDeprecated",
+      "VitruvOCL after the scenario: EV3: D1_SelectedFeatureNotDeprecated"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "4.1-B",
+    "shown": {
+     "1": [
+      "step 1: PS(DES) remove TankSystemIntegration (by stakeholder)"
+     ],
+     "2a/2b": [
+      "step 1: dialog \u201c[FCPR] The feature TankSystemIntegration was removed. What should happen with its realisation CV1ChassisAdapte\u2026\u201d \u2192 Keep artefact and map it to HydrogenStorageSystem",
+      "step 1: MAP(DES) unmap TankSystemIntegration - CV1ChassisAdapterFrame"
+     ],
+     "2c": [
+      "step 1: CFG deprecate TankSystemIntegration",
+      "step 1: CFG remove TankSystemIntegration",
+      "VitruvOCL after the scenario: CV2: D1_SelectedFeatureNotDeprecated"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [
+   "4.2-A",
+   "4.2-B",
+   "4.3-A",
+   "4.4-A",
+   "4.4-B",
+   "6.3-A"
+  ],
+  "affects_ps2": false
+ },
+ "4.2": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "VE domain 1",
+    "what": "removes a feature of domain 1"
+   },
+   {
+    "step": "2",
+    "who": "SS engineer 1",
+    "what": "deletes the realising artefact"
+   },
+   {
+    "step": "3",
+    "who": "SS engineer 2",
+    "what": "has overlapping artefacts, unaware of the removal (overlap CPRs notify or adapt)"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "4.2-A",
+    "shown": {
+     "1": [
+      "step 1: PS(THERMO) remove BackfireProtection (by stakeholder)"
+     ],
+     "2": [
+      "step 1: SS(THERMO) remove BackfireProtection (by CPR)"
+     ],
+     "3": [
+      "step 1: NOTE(DES) notify BackfireReliefAnalysis (AnalysisCase) was removed from the thermodynamic model. It overlapped with your ReliefValveAndFlameArrestor (des.cad): check whether Rel",
+      "step 1: SS(PRJ) remove ANF-983 (by CPR)",
+      "step 1: SS(PRJ) remove FUN-120 (by CPR)",
+      "step 1: SS(PRJ) remove FUN-119 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-984 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-985 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-982 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-986 (by CPR)"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "4.2-B",
+    "shown": {
+     "1": [
+      "step 1: PS(CRASH) remove MechanicallyAttachedBracing (by stakeholder)"
+     ],
+     "2": [
+      "step 1: SS(CRASH) remove MechanicallyAttachedBracing (by CPR)"
+     ],
+     "3": [
+      "step 1: NOTE(DES) notify PrimaryStructure (crash.cad) changed (MechanicallyAttachedBracing removed). Mass 11.186 kg. It overlaps with your HydrogenStorageSystem (shared space); check wh",
+      "step 1: NOTE(DES) notify MechanicallyAttachedBracing (Assembly) was removed from the CAD model. It overlapped with your CriticalBracingBolts (des.cad): check whether CriticalBracingBolt",
+      "step 1: SS(PRJ) remove ANF-079 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-083 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-084 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-082 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-085 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-081 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-086 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-080 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-078 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-087 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-077 (by CPR)",
+      "step 1: SS(PRJ) remove ANF-076 (by CPR)"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [
+   "4.3-A",
+   "4.4-A",
+   "4.4-B",
+   "6.3-A"
+  ],
+  "affects_ps2": false
+ },
+ "4.3": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "VE domain 1",
+    "what": "removes a feature of domain 1"
+   },
+   {
+    "step": "2",
+    "who": "SS engineer 1",
+    "what": "deletes the realising artefact"
+   },
+   {
+    "step": "3",
+    "who": "SS engineer 2",
+    "what": "adapts the solution space of domain 2"
+   },
+   {
+    "step": "4a/4b",
+    "who": "PS engineer 2",
+    "what": "trace link to the removed SS-2 artefact; the PS-2 feature has other realisations and stays (reverse FCPR removes the link)"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "4.3-A",
+    "shown": {
+     "1": [
+      "step 1: PS(THERMO) remove EngineConversionToHydrogen (by stakeholder)"
+     ],
+     "2": [
+      "step 1: SS(THERMO) remove EngineConversionToHydrogen (by CPR)"
+     ],
+     "3": [
+      "step 2: SS(DES) remove HydrogenConversionParts (by stakeholder)"
+     ],
+     "4a/4b": [
+      "step 2: MAP(DES) unmap CombustionEngine - HydrogenConversionParts",
+      "step 2: MAP(DES) unmap CombustionEngine - AdaptedCylinderHead",
+      "step 2: MAP(DES) unmap CombustionEngine - InjectorAdapters"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [
+   "4.2-A",
+   "4.2-B"
+  ],
+  "affects_ps2": true
+ },
+ "4.4": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "VE domain 1",
+    "what": "removes a feature of domain 1"
+   },
+   {
+    "step": "2",
+    "who": "SS engineer 1",
+    "what": "deletes the realising artefact"
+   },
+   {
+    "step": "3",
+    "who": "SS engineer 2",
+    "what": "adapts the solution space of domain 2"
+   },
+   {
+    "step": "4",
+    "who": "PS engineer 2",
+    "what": "removes the PS-2 feature that has no other realisation"
+   },
+   {
+    "step": "4\u2032",
+    "who": "Configuration manager",
+    "what": "earlier products do not reflect the change"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "4.4-A",
+    "shown": {
+     "1": [
+      "step 1: PS(PRJ) remove DevelopmentType (by stakeholder)",
+      "step 1: PS(PRJ) remove Conversion (by stakeholder)",
+      "step 1: PS(PRJ) remove NewDevelopment (by stakeholder)"
+     ],
+     "2": [
+      "step 1: SS(PRJ) remove DevelopmentType (by CPR)"
+     ],
+     "3": [
+      "step 2: SS(DES) remove CV1ChassisAdapterFrame (by stakeholder)"
+     ],
+     "4": [
+      "step 2: PS(DES) remove TankSystemIntegration (by CPR)"
+     ],
+     "4\u2032": [
+      "step 1: CFG deprecate DevelopmentType",
+      "step 1: CFG deprecate NewDevelopment",
+      "step 1: CFG remove NewDevelopment",
+      "step 1: CFG remove Conversion",
+      "step 1: CFG deprecate Conversion",
+      "step 2: CFG remove TankSystemIntegration",
+      "step 2: CFG deprecate TankSystemIntegration",
+      "VitruvOCL after the scenario: CV1: D1_SelectedFeatureNotDeprecated",
+      "VitruvOCL after the scenario: CV2: D1_SelectedFeatureNotDeprecated",
+      "VitruvOCL after the scenario: EV3: D1_SelectedFeatureNotDeprecated"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "4.4-B",
+    "shown": {
+     "1": [
+      "step 1: PS(PRJ) remove FS2019 (by stakeholder)"
+     ],
+     "2": [
+      "step 1: SS(PRJ) remove FS2019 (by CPR)"
+     ],
+     "3": [],
+     "4": [
+      "step 2: PS(CRASH) remove HarnessBracketDesign (by stakeholder)",
+      "step 2: PS(CRASH) remove LapBeltSeatOpening (by stakeholder)",
+      "step 2: PS(CRASH) remove MechanicallyAttachedBracing (by stakeholder)",
+      "step 2: PS(CRASH) remove HarnessBracketDesign (by CPR)",
+      "step 2: PS(CRASH) remove MechanicallyAttachedBracing (by CPR)",
+      "step 2: PS(CRASH) remove LapBeltSeatOpening (by CPR)"
+     ],
+     "4\u2032": [
+      "step 1: CFG deprecate FS2019",
+      "step 1: CFG remove FS2019",
+      "step 2: CFG remove HarnessBracketDesign",
+      "step 2: CFG deprecate HarnessBracketDesign",
+      "step 2: CFG remove LapBeltSeatOpening",
+      "step 2: CFG deprecate LapBeltSeatOpening",
+      "step 2: CFG deprecate MechanicallyAttachedBracing",
+      "step 2: CFG remove MechanicallyAttachedBracing",
+      "VitruvOCL after the scenario: CV1: D1_SelectedFeatureNotDeprecated",
+      "VitruvOCL after the scenario: CV1: T4_AlternativeExactlyOne"
+     ]
+    },
+    "complete": false
+   }
+  ],
+  "also": [],
+  "affects_ps2": true
+ },
+ "5.1": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "VE domain 1",
+    "what": "removes a constraint"
+   },
+   {
+    "step": "2c",
+    "who": "Configuration manager",
+    "what": "earlier invalid configurations are now valid (VitruvOCL)"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "5.1-A",
+    "shown": {
+     "1": [
+      "removed C107: Hydrogen => FS2025"
+     ],
+     "2c": [
+      "VitruvOCL no longer violated: CV2: C107"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "5.1-B",
+    "shown": {
+     "1": [
+      "removed C033: ActiveAirDevice => FS2025"
+     ],
+     "2c": [
+      "VitruvOCL no longer violated: CV1: C033"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "5.1-C",
+    "shown": {
+     "1": [
+      "removed C001: ForwardEdgeRadius <=> FS2025",
+      "removed C011: RubberLineFittings <=> ReinforcedRubberLine & FS2025"
+     ],
+     "2c": [
+      "VitruvOCL no longer violated: CV1: C001"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "5.1-D",
+    "shown": {
+     "1": [
+      "removed C016: TankSystemIntegration => Conversion",
+      "removed C038: EngineConversionToHydrogen => Conversion"
+     ],
+     "2c": [
+      "VitruvOCL no longer violated: CV2: C016",
+      "VitruvOCL no longer violated: CV2: C038"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "5.1-E",
+    "shown": {
+     "1": [
+      "removed C062: Petrol => UprightMassReduction == 5",
+      "removed C063: !Petrol => UprightMassReduction == 10"
+     ],
+     "2c": [
+      "VitruvOCL no longer violated: EV3: C063"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "5.1-F",
+    "shown": {
+     "1": [
+      "removed C109: Hydrogen => MaxVehicleMass == 220"
+     ],
+     "2c": [
+      "VitruvOCL no longer violated: CV2: C109"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "5.1-G",
+    "shown": {
+     "1": [
+      "removed C066: FS2019 => ScatterShieldMinThickness == 1",
+      "removed C071: FS2019 => LVMaxACVoltage == 25",
+      "removed C068: FS2019 => MinTemperatureResistance == 125"
+     ],
+     "2c": [
+      "VitruvOCL no longer violated: CV1: C066"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [],
+  "affects_ps2": false
+ },
+ "6.1": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "SS engineer 1",
+    "what": "removes an artefact of domain 1"
+   },
+   {
+    "step": "2a",
+    "who": "VE domain 1",
+    "what": "trace link to the removed artefact (reverse FCPR removes it)"
+   },
+   {
+    "step": "2b",
+    "who": "VE domain 1",
+    "what": "the PS-1 feature has no other realisation (reverse FCPR asks: remove or keep)"
+   },
+   {
+    "step": "2c",
+    "who": "SS engineer 2",
+    "what": "overlapping artefacts in domain 2 (overlap CPRs notify or adapt)"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "6.1-A",
+    "shown": {
+     "1": [
+      "step 1: SS(CRASH) remove LidarBracket (by stakeholder)"
+     ],
+     "2a": [
+      "step 1: MAP(CRASH) unmap MainHoop - LidarBracket"
+     ],
+     "2b": [],
+     "2c": [
+      "step 1: NOTE(DES) notify PrimaryStructure (crash.cad) changed (LidarBracket removed). Mass 12.56 kg (difference -0.19625 kg). It overlaps with your HydrogenStorageSystem (shared space);",
+      "step 1: NOTE(SIM) notify LidarBracket was removed from the CAD model. It overlapped with your LidarPoseMainHoop (sim.simulink): check whether the block is still needed or has to be adap"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "6.1-B",
+    "shown": {
+     "1": [
+      "step 1: SS(ELEC) remove OverPressureRelayChain (by stakeholder)"
+     ],
+     "2a": [
+      "step 1: MAP(ELEC) unmap SDCHydrogen - OverPressureRelayChain",
+      "step 1: MAP(ELEC) unmap SDCHydrogen - OverPressureRelay1",
+      "step 1: MAP(ELEC) unmap SDCHydrogen - OverPressureRelay2"
+     ],
+     "2b": [],
+     "2c": [
+      "step 1: NOTE(DES) notify OverPressureRelayChain (Circuit) was removed from the electrical model. It overlapped with your RelayContacts (des.cad): check whether RelayContacts is still ne",
+      "step 2: NOTE(KIN) notify HydrogenTank (des.cad) changed (RelayContacts removed). Mass 1.57 kg (difference -0.19625 kg). It overlaps with your SuspensionAdaptationForTankMass: the unspru",
+      "step 2: NOTE(THERMO) notify The geometry of HydrogenStorageSystem (des.cad) changed (RelayContacts removed): mass 3.14 kg, heat capacity 1444.4 J/K. It overlaps with your HydrogenVentilati"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "6.1-C",
+    "shown": {
+     "1": [
+      "step 1: SS(SIM) remove ROS1StateMachineNode (by stakeholder)",
+      "step 1: SS(SIM) remove ROS1StatusNode (by stakeholder)"
+     ],
+     "2a": [
+      "step 1: MAP(SIM) unmap ASStateMachine - ROS1StateMachineNode",
+      "step 1: MAP(SIM) unmap StatusIndication - ROS1StatusNode"
+     ],
+     "2b": [],
+     "2c": [
+      "step 1: NOTE(ELEC) notify ROS1StateMachineNode (Block) was removed from the Simulink model. It overlapped with your ROS1BridgePort (elec.electrical): check whether ROS1BridgePort is stil",
+      "step 1: NOTE(ELEC) notify ROS1StatusNode (Block) was removed from the Simulink model. It overlapped with your ROS1BridgePort (elec.electrical): check whether ROS1BridgePort is still need"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "6.1-D",
+    "shown": {
+     "1": [
+      "step 1: SS(ELEC) remove PlugDetectionCircuit (by stakeholder)"
+     ],
+     "2a": [
+      "step 1: MAP(ELEC) unmap TSWiring - PlugDetectionCircuit"
+     ],
+     "2b": [],
+     "2c": [
+      "step 1: NOTE(SIM) notify PlugDetectionCircuit (Circuit) was removed from the electrical design. It overlapped with your PlugDetectionSignal: check whether it is still needed or has to b"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "6.1-E",
+    "shown": {
+     "1": [
+      "step 1: SS(VAL) remove NoiseTest (by stakeholder)"
+     ],
+     "2a": [
+      "step 1: MAP(VAL) unmap NoiseTest - NoiseTest"
+     ],
+     "2b": [
+      "step 1: dialog \u201c[FCPR] The feature NoiseTest has no realisation in the testbench model any more. Remove the feature or keep it\u2026\u201d \u2192 Keep feature"
+     ],
+     "2c": [
+      "step 1: NOTE(THERMO) notify NoiseTest (TestCase) was removed from the test-bench model. It overlapped with your ExhaustSystem (thermo.thermal): check whether ExhaustSystem is still needed "
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [
+   "6.2-A",
+   "6.2-B",
+   "6.4-A"
+  ],
+  "affects_ps2": false
+ },
+ "6.2": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "SS engineer 1",
+    "what": "removes an artefact of domain 1"
+   },
+   {
+    "step": "2",
+    "who": "SS engineer 2",
+    "what": "adapts the solution space of domain 2"
+   },
+   {
+    "step": "3a",
+    "who": "VE domain 2",
+    "what": "trace links still refer to the removed SS-2 artefact (reverse FCPR removes them)"
+   },
+   {
+    "step": "3b",
+    "who": "VE domain 2",
+    "what": "a PS-2 feature has no realisation any more (reverse FCPR asks; removed)"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "6.2-A",
+    "shown": {
+     "1": [
+      "step 1: SS(SIM) remove VDCSimulinkModel (by stakeholder)",
+      "step 1: SS(SIM) remove VDCParameterSet (by stakeholder)"
+     ],
+     "2": [
+      "step 2: SS(KIN) remove KinematicsTables (by stakeholder)"
+     ],
+     "3a": [
+      "step 2: MAP(KIN) unmap KinematicsForTyreModel - KinematicsTables"
+     ],
+     "3b": [
+      "step 2: MAP(KIN) unmap KinematicsForTyreModel - KinematicsTables"
+     ]
+    },
+    "complete": true
+   },
+   {
+    "instance": "6.2-B",
+    "shown": {
+     "1": [
+      "step 1: SS(ELEC) remove OldInverter (by stakeholder)"
+     ],
+     "2": [
+      "step 1: SS(SIM) remove OldInverterRegenInterface (by CPR)",
+      "step 1: SS(SIM) remove OldInverterInterface (by CPR)"
+     ],
+     "3a": [
+      "step 1: MAP(SIM) unmap Regeneration - OldInverterRegenInterface",
+      "step 1: MAP(SIM) unmap PowerLimitation - OldInverterInterface"
+     ],
+     "3b": []
+    },
+    "complete": true
+   },
+   {
+    "instance": "6.2-C",
+    "shown": {
+     "1": [
+      "step 1: SS(VAL) remove BSPDSignalInjectionTest (by stakeholder)"
+     ],
+     "2": [
+      "step 2: SS(ELEC) remove BSPDTestConnector (by stakeholder)"
+     ],
+     "3a": [
+      "step 2: MAP(ELEC) unmap BrakeSystemPlausibilityDevice - BSPDTestConnector"
+     ],
+     "3b": []
+    },
+    "complete": true
+   }
+  ],
+  "also": [
+   "6.4-A"
+  ],
+  "affects_ps2": true
+ },
+ "6.3": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "SS engineer 1",
+    "what": "removes an artefact of domain 1"
+   },
+   {
+    "step": "2",
+    "who": "VE domain 1",
+    "what": "removes the corresponding feature of domain 1"
+   },
+   {
+    "step": "3",
+    "who": "Configuration manager",
+    "what": "earlier products do not reflect the change"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "6.3-A",
+    "shown": {
+     "1": [
+      "step 1: SS(THERMO) remove BackfireReliefAnalysis (by stakeholder)"
+     ],
+     "2": [
+      "step 2: PS(THERMO) remove BackfireProtection (by stakeholder)",
+      "step 2: PS(THERMO) remove BackfireProtection (by CPR)"
+     ],
+     "3": [
+      "step 2: CFG deprecate BackfireProtection",
+      "step 2: CFG remove BackfireProtection",
+      "VitruvOCL after the scenario: CV2: D1_SelectedFeatureNotDeprecated"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [],
+  "affects_ps2": false
+ },
+ "6.4": {
+  "uncovered": [],
+  "steps": [
+   {
+    "step": "1",
+    "who": "SS engineer 1",
+    "what": "removes an artefact of domain 1"
+   },
+   {
+    "step": "2",
+    "who": "SS engineer 2",
+    "what": "adapts the solution space of domain 2"
+   },
+   {
+    "step": "3",
+    "who": "PS engineer 2",
+    "what": "removes the corresponding feature of domain 2"
+   },
+   {
+    "step": "3\u2032",
+    "who": "Configuration manager",
+    "what": "earlier products do not reflect the change"
+   }
+  ],
+  "instances": [
+   {
+    "instance": "6.4-A",
+    "shown": {
+     "1": [
+      "step 1: SS(DES) remove CV1ChassisAdapterFrame (by stakeholder)"
+     ],
+     "2": [
+      "step 2: SS(THERMO) remove EngineConversionToHydrogen (by stakeholder)"
+     ],
+     "3": [
+      "step 2: PS(THERMO) remove EngineConversionToHydrogen (by CPR)"
+     ],
+     "3\u2032": [
+      "step 2: CFG remove EngineConversionToHydrogen",
+      "step 2: CFG deprecate EngineConversionToHydrogen",
+      "VitruvOCL after the scenario: CV2: D1_SelectedFeatureNotDeprecated"
+     ]
+    },
+    "complete": true
+   }
+  ],
+  "also": [
+   "6.2-A"
+  ],
+  "affects_ps2": true
+ }
+}

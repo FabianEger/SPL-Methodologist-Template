@@ -101,8 +101,11 @@ public class Scenario3Test extends KARaceIngTestBase {
     @Test
     @DisplayName("3.1-A XPulse inverter in the electrical design (ELEC / SIM)")
     public void scenario31A() {
-        answer("New feature", "[FCPR] The new Device XPulseInverter in the ELEC model has no feature");
-        answer("Optional", "[FCPR] In which kind of group below HighVoltage should the new feature XPulseInverter");
+        answer("New feature", "[FCPR] The new Device XPulseInverter in the ELEC model has no feature")
+                .because("Variability Engineer ELEC: the XPulse inverter is an alternative motor controller (ANF-608) that not "
+                        + "every electric car gets; mapping it to elec.HighVoltage would put it into every car with an HV system.");
+        answer("Optional", "[FCPR] In which kind of group below HighVoltage should the new feature XPulseInverter")
+                .because("The old inverter stays a valid choice for existing cars, so the new inverter is optional.");
         answerRemainingDialogsWithDefaults();
 
         addDevice("HighVoltage", "XPulseInverter", DeviceKind.INVERTER);
@@ -125,8 +128,11 @@ public class Scenario3Test extends KARaceIngTestBase {
     @Test
     @DisplayName("3.1-B Lidar mount at the nose (CRASH / AERO)")
     public void scenario31B() {
-        answer("Existing feature", "[FCPR] The new Box NoseLidarBracket in the CRASH model has no feature");
-        answer("AntiIntrusionPlate", "[FCPR] To which existing feature should NoseLidarBracket");
+        answer("Existing feature", "[FCPR] The new Box NoseLidarBracket in the CRASH model has no feature")
+                .because("Variability Engineer CRASH: the bracket is bolted to the anti-intrusion plate and exists in every car "
+                        + "that has the plate; it adds no variability of its own.");
+        answer("AntiIntrusionPlate", "[FCPR] To which existing feature should NoseLidarBracket")
+                .because("crash.AntiIntrusionPlate is the feature of the part the bracket is attached to.");
         answerRemainingDialogsWithDefaults();
 
         addToCad("CRASH", "AntiIntrusionPlate", box("NoseLidarBracket"));
@@ -144,10 +150,15 @@ public class Scenario3Test extends KARaceIngTestBase {
     @Test
     @DisplayName("3.1-C ROS2 software stack (SIM)")
     public void scenario31C() {
-        answer("Existing feature", "[FCPR] The new Block ROS2StateMachineNode in the SIM model has no feature");
-        answer("ASStateMachine", "[FCPR] To which existing feature should ROS2StateMachineNode");
-        answer("Existing feature", "[FCPR] The new Block ROS2SafetyMonitorNode in the SIM model has no feature");
-        answer("ASFunctionalSafety", "[FCPR] To which existing feature should ROS2SafetyMonitorNode");
+        answer("Existing feature", "[FCPR] The new Block ROS2StateMachineNode in the SIM model has no feature")
+                .because("Variability Engineer SIM: ROS2 replaces ROS1 as the implementation of the AS state machine in every "
+                        + "autonomous car; the middleware is no product decision, so no new feature.");
+        answer("ASStateMachine", "[FCPR] To which existing feature should ROS2StateMachineNode")
+                .because("The node implements sim.ASStateMachine.");
+        answer("Existing feature", "[FCPR] The new Block ROS2SafetyMonitorNode in the SIM model has no feature")
+                .because("As for the state machine node: the ROS2 safety monitor implements the existing functional safety.");
+        answer("ASFunctionalSafety", "[FCPR] To which existing feature should ROS2SafetyMonitorNode")
+                .because("The node implements sim.ASFunctionalSafety.");
         answerRemainingDialogsWithDefaults();
 
         addSimulinkElement("ASStateMachine", "ROS2StateMachineNode", false);
@@ -166,8 +177,11 @@ public class Scenario3Test extends KARaceIngTestBase {
     @Test
     @DisplayName("3.1-D Analog manometer at the H2 tank (DES)")
     public void scenario31D() {
-        answer("Existing feature", "[FCPR] The new Box AnalogManometer in the DES model has no feature");
-        answer("PressureRegulator", "[FCPR] To which existing feature should AnalogManometer");
+        answer("Existing feature", "[FCPR] The new Box AnalogManometer in the DES model has no feature")
+                .because("Variability Engineer DES: the manometer is a mandatory inspection aid of the pressure regulator in every "
+                        + "hydrogen car (no option), so it is traced to the existing feature instead of the BOM-derived one.");
+        answer("PressureRegulator", "[FCPR] To which existing feature should AnalogManometer")
+                .because("The manometer reads the pressure behind des.PressureRegulator.");
         answerRemainingDialogsWithDefaults();
 
         addToCad("DES", "HydrogenTank", box("AnalogManometer"));
@@ -187,8 +201,12 @@ public class Scenario3Test extends KARaceIngTestBase {
     @Test
     @DisplayName("3.2-A Real-time battery cell model (SIM) and BMS interface (ELEC)")
     public void scenario32A() {
-        answer("Existing feature", "[FCPR] The new Device CellDataCANInterface in the ELEC model has no feature");
-        answer("BatteryManagementSystem", "[FCPR] To which existing feature should CellDataCANInterface");
+        // PS 2 (ELEC): the new SS-2 artefact is traced to an existing ELEC feature (step 3a)
+        answer("Existing feature", "[FCPR] The new Device CellDataCANInterface in the ELEC model has no feature")
+                .because("Variability Engineer ELEC: every BMS must send the cell data the real-time cell model needs; the interface "
+                        + "is part of the BMS, not an option.");
+        answer("BatteryManagementSystem", "[FCPR] To which existing feature should CellDataCANInterface")
+                .because("The interface is a port of elec.BatteryManagementSystem.");
         answerRemainingDialogsWithDefaults();
 
         addSimulinkElement("TractionSystemControl", "RealTimeCellModel", true);
@@ -206,10 +224,17 @@ public class Scenario3Test extends KARaceIngTestBase {
     @Test
     @DisplayName("3.2-B Side-pod tank dynamics (KIN) and tank position (DES)")
     public void scenario32B() {
-        answer("Existing feature", "[FCPR] The new Sketch TankMassSuspensionSetup in the KIN model has no feature");
-        answer("SuspensionAdaptationForTankMass", "[FCPR] To which existing feature should TankMassSuspensionSetup");
-        answer("Existing feature", "[FCPR] The new Assembly LoweredTankPosition in the DES model has no feature");
-        answer("SidePodMounting", "[FCPR] To which existing feature should LoweredTankPosition");
+        answer("Existing feature", "[FCPR] The new Sketch TankMassSuspensionSetup in the KIN model has no feature")
+                .because("Variability Engineer KIN: the set-up realises the existing option of adapting the suspension to the "
+                        + "tank mass; it adds no new choice for a product.");
+        answer("SuspensionAdaptationForTankMass", "[FCPR] To which existing feature should TankMassSuspensionSetup")
+                .because("kin.SuspensionAdaptationForTankMass is exactly the variability the set-up realises.");
+        // PS 2 (DES): traced to the existing design option (step 3a)
+        answer("Existing feature", "[FCPR] The new Assembly LoweredTankPosition in the DES model has no feature")
+                .because("Variability Engineer DES: the lowered position is a detail of the existing side-pod tank option, not a "
+                        + "new choice; a new feature would let configurations select it without the side pod.");
+        answer("SidePodMounting", "[FCPR] To which existing feature should LoweredTankPosition")
+                .because("The lowered tank only exists in the side pod: des.SidePodMounting.");
         answerRemainingDialogsWithDefaults();
 
         Sketch setup = CadFactory.eINSTANCE.createSketch();
@@ -230,12 +255,21 @@ public class Scenario3Test extends KARaceIngTestBase {
     @Test
     @DisplayName("3.2-C Water-injection system (THERMO) and intake (DES)")
     public void scenario32C() {
-        answer("Existing feature", "[FCPR] The new ThermalSystem WaterInjectionModel in the THERMO model has no feature");
-        answer("WaterInjection", "[FCPR] To which existing feature should WaterInjectionModel");
-        answer("Existing feature", "[FCPR] The new Box InjectorBosses in the DES model has no feature");
-        answer("IntakeSystem", "[FCPR] To which existing feature should InjectorBosses");
-        answer("New feature", "[FCPR] The new Assembly WaterTank in the DES model has no feature");
-        answer("Optional", "[FCPR] In which kind of group below IntakeSystem should the new feature WaterTank");
+        answer("Existing feature", "[FCPR] The new ThermalSystem WaterInjectionModel in the THERMO model has no feature")
+                .because("Variability Engineer THERMO: the model analyses the existing option thermo.WaterInjection.");
+        answer("WaterInjection", "[FCPR] To which existing feature should WaterInjectionModel")
+                .because("thermo.WaterInjection is the feature the analysis belongs to.");
+        // PS 2 (DES): one SS-2 artefact is traced to an existing DES feature (3a), the other one needs a new DES feature (3b)
+        answer("Existing feature", "[FCPR] The new Box InjectorBosses in the DES model has no feature")
+                .because("Variability Engineer DES: the bosses are machined into every intake manifold so that one intake fits cars "
+                        + "with and without water injection; they belong to des.IntakeSystem.");
+        answer("IntakeSystem", "[FCPR] To which existing feature should InjectorBosses")
+                .because("The bosses are part of the intake.");
+        answer("New feature", "[FCPR] The new Assembly WaterTank in the DES model has no feature")
+                .because("Variability Engineer DES: only cars with water injection carry the water tank (mass, packaging); DES has "
+                        + "no feature for it, so a new DES feature is added (the DES problem space did not reflect the change).");
+        answer("Optional", "[FCPR] In which kind of group below IntakeSystem should the new feature WaterTank")
+                .because("Cars without water injection are still valid products, so the tank is optional.");
         answerRemainingDialogsWithDefaults();
 
         change(List.of(ThermalAnalysisModel.class), view -> {
@@ -262,8 +296,12 @@ public class Scenario3Test extends KARaceIngTestBase {
     @Test
     @DisplayName("3.3-A New accumulator attachment (DES)")
     public void scenario33A() {
-        answer("New feature", "[FCPR] The new Assembly AccumulatorMounting in the DES model has no feature");
-        answer("Mandatory", "[FCPR] In which kind of group below AccumulatorContainer should the new feature AccumulatorMounting");
+        answer("New feature", "[FCPR] The new Assembly AccumulatorMounting in the DES model has no feature")
+                .because("Variability Engineer DES: the attachment is specified by the rules for every accumulator and is tracked "
+                        + "as a part of the product line of its own (it is inspected separately).");
+        answer("Mandatory", "[FCPR] In which kind of group below AccumulatorContainer should the new feature AccumulatorMounting")
+                .because("Every accumulator container needs the attachment, so the feature is mandatory; existing configurations "
+                        + "that do not select it become outdated (VitruvOCL T3).");
         answerRemainingDialogsWithDefaults();
 
         addToCad("DES", "AccumulatorContainer", assembly("AccumulatorMounting"));
@@ -286,9 +324,13 @@ public class Scenario3Test extends KARaceIngTestBase {
     public void scenario34A() {
         // below the SIM model the FCPR offers the contained types of SimulinkModel (Block, connections, ...);
         // a Block contains nothing, so the two alternatives below ComputePlatform get no SIM element
-        answerNewElementForFeature("ComputePlatform", "Block");
-        answer(NEW, "map the new feature SeparateCarPCAndMCU to an existing element");
-        answer(NEW, "map the new feature MergedComputeUnit to an existing element");
+        answerNewElementForFeature("ComputePlatform", "Block")
+                .because("Variability Engineer SIM: the deployment target of the software is a new decision of the SIM product "
+                        + "line; it is realised by a deployment block of the Simulink model.");
+        answer(NEW, "map the new feature SeparateCarPCAndMCU to an existing element")
+                .because("No existing SIM element describes the deployment on separate CarPC and MCU.");
+        answer(NEW, "map the new feature MergedComputeUnit to an existing element")
+                .because("No existing SIM element describes the deployment on the merged unit.");
         answerRemainingDialogsWithDefaults();
 
         addDevice("AutonomousSystemElectrics", "MergedComputeUnit", DeviceKind.CONTROL_UNIT);
@@ -309,7 +351,9 @@ public class Scenario3Test extends KARaceIngTestBase {
     @Test
     @DisplayName("3.4-B Halfcoque for the hydrogen line (CRASH) and frame-mounted tank (DES)")
     public void scenario34B() {
-        answerExistingElementForFeature("FrameMountedTank", "FrameMountingPoints");
+        answerExistingElementForFeature("FrameMountedTank", "FrameMountingPoints")
+                .because("Variability Engineer DES: the Design Engineer has already modelled the mounting points; the new design "
+                        + "option is realised by them, so no second element is created.");
         answerRemainingDialogsWithDefaults();
 
         addToCad("CRASH", "PrimaryStructure", assembly("Halfcoque"));

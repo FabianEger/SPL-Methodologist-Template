@@ -39,9 +39,12 @@ karaceing-generator                       Python generators (metamodels, initial
 ./mvnw verify -pl vsum -am -Dtest='InitialStateTest,Scenario*Test,ReportScenarioTest' -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
-**Status (2026-11-19):** Vitruvius 4.0.0, JDK 21. `./mvnw clean verify` succeeds: all modules build, 104 tests run,
-0 failures, 1 skipped (R10, out of scope). This includes the existing brake / CAD / addition tests, the VitruvOCL check
-of the configurations, scenarios 2 and 5 (`VITRUVOCL.md`) and the reworked overlap CPRs (section "Overlap CPRs").
+**Status (2026-11-24):** Vitruvius 4.0.0, JDK 21. `./mvnw clean verify` builds all modules; 109 tests run, 107 pass,
+1 skipped (R10, out of scope), 2 errors in `ConstraintOfRemovedFeatureTest` (`replaceByParentFeature`,
+`replaceByAnotherFeature`: "trying to assign UUID for unknown element ... BackfireProtection", see "Open questions").
+This includes the existing brake / CAD / addition tests, the VitruvOCL check of the configurations, scenarios 2 and 5
+(`VITRUVOCL.md`), the reworked overlap CPRs (section "Overlap CPRs") and the scenario evidence (section "Evidence of the
+abstract scenarios").
 Built offline in Claude's environment with the user's Maven repository and the Vitruvius parent POM 4.0.0 (plugin
 versions that were not in the repository replaced by the available ones).
 
@@ -181,9 +184,13 @@ Rule for all of them: **there is no artefact without a feature.**
   reverse FCPRs keep this: a newly mapped artefact gets the traces, a newly mapped requirement traces to
   all artefacts of its feature and their owners are notified. An artefact may be mapped to an existing
   feature of any role (own role first).
-* `FeatureEvolutionToConfig`: removed features are removed from all configurations; `feature2config`
-  (ConfigCPRs) still adds new features to all configurations (not selected). Whether a configuration
-  is a valid product is left to VitruvOCL.
+* `FeatureEvolutionToConfig`: for a removed feature (and the features below it), per configuration
+  (decision 2026-11-23; before, it was deleted everywhere): if the configuration selects it, its configuration
+  feature stays and is marked as deprecated (`configurationPackage::Feature.isDeprecated`), and VitruvOCL
+  reports it (D1, see `VITRUVOCL.md`) until the product owner removes it from the configuration; otherwise
+  the configuration feature is removed. The correspondence to the removed feature is removed in both cases.
+  `feature2config` (ConfigCPRs) still adds new features to all configurations (not selected). Whether a
+  configuration is a valid product is left to VitruvOCL.
 
 ## Overlap CPRs
 
@@ -256,14 +263,20 @@ configuration features). Dialogs that a test does not script are answered conser
 `answerRemainingDialogsWithDefaults()` (ignore overlaps, keep counterparts / artefacts / features,
 no new feature, delete a constraint that names a removed feature).
 
+**Rationale of every dialog answer (2026-11-24).** Every scripted answer states why the stakeholder who is asked chooses
+it: `answer(...)`, `answerAlways(...)`, `answerNewElementForFeature(...)` etc. return a `Decision`, and
+`.because("Variability Engineer DES: ...")` records the rationale; the defaults carry a rationale each as well. The
+rationales are written to the snapshot (`decisions.json`), matched to the dialogs of the propagation log and shown under
+every dialog in the explorer ("rationale" / "default answer"). All 223 dialogs of the scenario runs have one.
+
 | Class | Instances |
 |---|---|
-| `Scenario1Test` | 1.1-A FS2026, 1.1-B tank lifting device, 1.1-C pouch cells, 1.2-A H2 grounding, 1.2-B debris shield, 1.2-C shared temperature sensors, 1.3-A defuelling / valve supply, 1.3-B side pod, 1.3-C vent lines, 1.4-A two tanks |
+| `Scenario1Test` | 1.1-A FS2026, 1.1-B tank lifting device, 1.1-C pouch cells, 1.2-A H2 grounding, 1.2-B debris shield, 1.2-C shared temperature sensors, 1.3-A defuelling / valve supply, 1.3-B side pod, 1.3-C vent lines and their routing in DES, 1.4-A two tanks |
 | `Scenario2Test` | 2.1-A ... 2.1-H new constraints: added to the UVL model (the constraint CPRs regenerate the constraint store), configurations checked before / after with VitruvOCL (value constraints: presence part only) |
 | `Scenario3Test` | 3.1-A XPulse, 3.1-B lidar nose, 3.1-C ROS2, 3.1-D manometer, 3.2-A cell model, 3.2-B tank dynamics, 3.2-C water injection, 3.3-A accumulator mounting, 3.4-A merged compute unit, 3.4-B halfcoque |
 | `Scenario4Test` | 4.1-A upright mass reduction, 4.1-B tank integration, 4.2-A backfire protection, 4.2-B bracing, 4.3-A engine conversion, 4.4-A conversion, 4.4-B FS2019 |
 | `Scenario5Test` | 5.1-A ... 5.1-G removed constraints (removed from the UVL model): the variant is rejected before and no longer by the removed constraint after the removal |
-| `Scenario6Test` | 6.1-A lidar bracket, 6.1-B relays, 6.1-C ROS1, 6.1-D TS connector, 6.2-A VDC model, 6.2-B old inverter, 6.2-C BSPD test, 6.3-A backfire analysis, 6.4-A CV1 adapter |
+| `Scenario6Test` | 6.1-A lidar bracket, 6.1-B relays, 6.1-C ROS1, 6.1-D TS connector, 6.2-A VDC model, 6.2-B old inverter, 6.2-C BSPD test, 6.3-A backfire analysis, 6.4-A CV1 adapter (THERMO adapts, THERMO feature removed), 6.1-E noise test (feature kept without realisation) |
 | `ConstraintOfRemovedFeatureTest` | constraint CPR for a removed feature: BackfireProtection is removed and the Variability Engineer deletes C039, replaces BackfireProtection by its parent feature CombustionProcess, or by HydrogenCombustion; the constraint store follows |
 | `FeatureModelConstraintsTest` | VitruvOCL: the initial state satisfies the tree structure and all cross-tree constraints; each rule detects a configuration that breaks it (see `VITRUVOCL.md`) |
 | `ReportScenarioTest` | TechReport KA-RaceIng-1 … -10: R1 vented brake disc, R2 two-piece caliper, R3 piston supplier change, R4 brake pedal material, R5 scatter shield removal, R6 integrated ABS / BOTS, R7 wear tracking, R8 intermediate tyre, R9 BOTS sensor; R10 CAD tooling disabled (out of scope) |
@@ -273,7 +286,23 @@ The overlap CPRs ask nothing. Notifications need no scripted answer: `InitialSta
 contains them per change.
 
 Simplifications: constraints of the scenarios (e.g. `des.TankLiftingDevice <=> ...`) are left out;
-the SysML parts of 1.1-A and 4.4-A are not modelled; validity of configurations is not checked.
+the SysML parts of 1.1-A and 4.4-A are not modelled.
+
+## Evidence of the abstract scenarios
+
+The abstract sub-scenarios 1.1–6.4 of the scenario document are encoded as step patterns in
+`karaceing-generator/diagrams/abstract_scenarios.py`; `evidence.py` derives from the propagation log of every run which
+spaces changed (PS / SS / trace links per role, configurations, constraints, notifications) and whether the stakeholder
+or a CPR changed them. Domain 1 is the role of the first change, domain 2 any other role. Result
+(`docs/SCENARIO_EVIDENCE.md`, and the overview in the explorer): every step of every sub-scenario is shown by at least
+one instance; the problem space of domain 2 changes in 1.3-A (4a, new ELEC feature), 1.4-A, 3.2-C (3b), 3.4-A/B,
+4.4-A/B, 6.2-A (3b) and 6.4-A; trace links to existing domain-2 features in 1.3-B/C (4b), 3.2-A/B/C (3a), 4.3-A (4b)
+and 6.2-A/B/C (3a). 4.4-B is a variant of 4.4 (the PS-2 engineer removes the features first, the Feature CPRs delete the
+SS-2 artefacts). Changed on 2026-11-24 to match their abstract pattern: 1.3-C (DES adapts its model), 6.4-A (THERMO
+adapts its model before its feature is removed), new 6.1-E (step 2b inside a 6.1 instance).
+
+Run after the tests: `python3 evidence.py <snapdir> && python3 abstract_scenarios.py`, then `scenarios.py` and
+`build_explorer.py`.
 
 ## Regenerating
 
@@ -328,3 +357,9 @@ python3 addconstraints.py   # only for an initial state generated before 2026-11
 6. Change order across CPSs: Vitruvius propagates a change sequence per CPS, so in one commit a removal can
    be checked (AR10) before an addition in the same commit is mapped to its feature. R6 therefore commits
    "add the integrated unit" and "remove the old devices" separately.
+7. (2026-11-24) `FeatureConstraintsToVOCL.reactions` (commit bf15504) did not compile: `deleted`, `removed` and `names`
+   are keywords of the Reactions language. Renamed the local variables (`deletedConstraints`, `removedFeature`) and
+   escaped the call (`UVLConstraintsToVitruvOCL.^names(...)`); the behaviour is unchanged. Two tests of
+   `ConstraintOfRemovedFeatureTest` still fail: replacing the removed feature in a `Reference` records a change whose old
+   value is the removed (already deleted) feature, which has no UUID any more. Not fixed (constraint CPRs are your
+   current work): replace the reference before the feature leaves the model, or clear it first?

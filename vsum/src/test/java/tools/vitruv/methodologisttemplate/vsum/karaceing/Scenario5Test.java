@@ -63,7 +63,9 @@ public class Scenario5Test extends KARaceIngTestBase {
     @Test
     @DisplayName("5.1-A Hydrogen => FS2025 (PRJ)")
     public void scenario51A() {
-        answerNewElementForFeature("FS2026", "Section");
+        answerNewElementForFeature("FS2026", "Section")
+                .because("PRJ documents every rule set in its own section of the requirements specification; a new rule set is "
+                        + "realised by a new section, not by an existing one.");
         answerRemainingDialogsWithDefaults();
         changeFeatureModel(model -> addFeatureToGroup(model, "RuleSet", 0, "FS2026"));
         removeConstraints("CV2", Map.of("FS2025", false, "FS2026", true), "CV2 with rule set FS2026", List.of("C107"), "C107");

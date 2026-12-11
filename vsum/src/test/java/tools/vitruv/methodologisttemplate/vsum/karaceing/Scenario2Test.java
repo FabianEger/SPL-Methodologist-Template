@@ -140,8 +140,12 @@ public class Scenario2Test extends KARaceIngTestBase {
     @Test
     @DisplayName("2.1-H Older rule sets break the FS2019 / FS2025 assumption (CRASH)")
     public void scenario21H() {
-        answerNewElementForFeature("FS2023", "Section");
-        answerNewElementForFeature("FS2024", "Section");
+        answerNewElementForFeature("FS2023", "Section")
+                .because("PRJ documents every rule set in its own section of the requirements specification; a new rule set is "
+                        + "realised by a new section, not by an existing one.");
+        answerNewElementForFeature("FS2024", "Section")
+                .because("PRJ documents every rule set in its own section of the requirements specification; a new rule set is "
+                        + "realised by a new section, not by an existing one.");
         answerRemainingDialogsWithDefaults();
         assertTrue(checkAndRecord("before the change").valid(), "the initial state is valid");
 

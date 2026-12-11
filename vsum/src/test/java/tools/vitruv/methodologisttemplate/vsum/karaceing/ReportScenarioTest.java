@@ -77,9 +77,11 @@ public class ReportScenarioTest extends KARaceIngTestBase {
     // ------------------------------------------------------------------ helpers
 
     /** Answers of the reverse FCPR for a new requirement: map it to an existing feature (of any role). Register before the defaults. */
-    private void answerRequirementMapping(String id, String feature) {
-        answer("Existing feature", "[FCPR] The new Requirement " + id);
-        answer(feature, "[FCPR] To which existing feature should " + id);
+    private void answerRequirementMapping(String id, String feature, String rationale) {
+        answer("Existing feature", "[FCPR] The new Requirement " + id)
+                .because("Project Manager: the requirement constrains an existing function of the car, it introduces no new "
+                        + "product choice, so it is traced to an existing feature instead of a new one.");
+        answer(feature, "[FCPR] To which existing feature should " + id).because(rationale);
     }
 
     /** The Project Manager adds a requirement to the DES requirements (mapped as scripted by answerRequirementMapping). */
@@ -169,7 +171,7 @@ public class ReportScenarioTest extends KARaceIngTestBase {
     @Test
     @DisplayName("R1 Brake disc becomes vented (KA-RaceIng-1)")
     public void reportScenario1VentedBrakeDisc() {
-        answerRequirementMapping("ANF-R01", "HydraulicBrakes");
+        answerRequirementMapping("ANF-R01", "HydraulicBrakes", "Vented discs concern the discs of the hydraulic brake system.");
         answerRemainingDialogsWithDefaults();
         String massBefore = simParameter("FrontBrakeDiscModel", "mass");
 
@@ -234,7 +236,7 @@ public class ReportScenarioTest extends KARaceIngTestBase {
     @Test
     @DisplayName("R2 Design change in the brake caliper (KA-RaceIng-2)")
     public void reportScenario2TwoPieceCaliper() {
-        answerRequirementMapping("ANF-R02", "HydraulicBrakes");
+        answerRequirementMapping("ANF-R02", "HydraulicBrakes", "The two-piece caliper concerns the calipers of the hydraulic brake system.");
         answerRemainingDialogsWithDefaults();
 
         addRequirement("ANF-R02", "The brake calipers must be two-piece instead of monobloc (cost, maintainability)");
@@ -413,10 +415,13 @@ public class ReportScenarioTest extends KARaceIngTestBase {
     @Test
     @DisplayName("R6 Integration of ABS and brake over-travel switch (KA-RaceIng-6)")
     public void reportScenario6IntegratedAbsBots() {
-        answerRequirementMapping("ANF-R06", "BrakeOverTravelSwitch");
+        answerRequirementMapping("ANF-R06", "BrakeOverTravelSwitch", "The integration requirement concerns the brake over-travel switch (and the ABS it is merged with).");
         // the integrated unit realises the brake over-travel switch (as the BOTS device did before)
-        answer("Existing feature", "[FCPR] The new Device IntegratedBrakeControlUnit");
-        answer("BrakeOverTravelSwitch", "[FCPR] To which existing feature should IntegratedBrakeControlUnit");
+        answer("Existing feature", "[FCPR] The new Device IntegratedBrakeControlUnit")
+                .because("Variability Engineer ELEC: the integrated unit replaces two existing devices in every car; the merge is "
+                        + "an implementation change, not a new product choice.");
+        answer("BrakeOverTravelSwitch", "[FCPR] To which existing feature should IntegratedBrakeControlUnit")
+                .because("The unit realises the brake over-travel switch, as the separate BOTS device did before.");
         answerRemainingDialogsWithDefaults();
 
         addRequirement("ANF-R06", "ABS and brake over-travel switch shall be integrated into one brake system component");
@@ -503,8 +508,11 @@ public class ReportScenarioTest extends KARaceIngTestBase {
     @Test
     @DisplayName("R8 Introduction of an intermediate tyre configuration (KA-RaceIng-8)")
     public void reportScenario8IntermediateTyre() {
-        answer("New feature", "[FCPR] The new Assembly IntermediateTyres");
-        answer("Optional", "[FCPR] In which kind of group below Wheels should the new feature IntermediateTyres");
+        answer("New feature", "[FCPR] The new Assembly IntermediateTyres")
+                .because("Variability Engineer KIN: the intermediate tyre is a new tyre choice permitted by the regulations; it "
+                        + "must be selectable per product, so it becomes a feature.");
+        answer("Optional", "[FCPR] In which kind of group below Wheels should the new feature IntermediateTyres")
+                .because("Slick and rain tyres stay the standard; a car without intermediates is still valid.");
         answerRemainingDialogsWithDefaults();
 
         change(List.of(CADDocument.class), view -> {
@@ -534,7 +542,7 @@ public class ReportScenarioTest extends KARaceIngTestBase {
     @Test
     @DisplayName("R9 Addition of a brake over-travel monitoring sensor (KA-RaceIng-9)")
     public void reportScenario9BotsSensor() {
-        answerRequirementMapping("ANF-R09", "BrakeOverTravelSwitch");
+        answerRequirementMapping("ANF-R09", "BrakeOverTravelSwitch", "Over-travel monitoring extends the function of the brake over-travel switch.");
         answerRemainingDialogsWithDefaults();
 
         addRequirement("ANF-R09", "Brake pedal over-travel shall be detected and a warning shown to the driver");

@@ -1,7 +1,8 @@
 -- KA-RaceIng product line: the tree structure of the feature model as VitruvOCL (OCL#) constraints.
 --
--- The configurations (configurationsMM.ecore) have a name (the car: EV3, CV2, CV1) and store a name and isSelected
--- per feature; every configuration feature refers to its configuration (Feature.configuration, the opposite of
+-- The configurations (configurationsMM.ecore) have a name (the car: EV3, CV2, CV1) and store a name, isSelected and
+-- isDeprecated per feature (isDeprecated: the feature was removed from the feature model, see D1 and D2); every
+-- configuration feature refers to its configuration (Feature.configuration, the opposite of
 -- Configuration.feature). Whether a configuration is a valid product is checked here, against the feature model as it is
 -- stored in the VSUM (UVL.ecore). The constraints are generic: they read the feature tree (groups and their kinds)
 -- at evaluation time, so they stay correct when the feature model evolves (features added, removed or moved).
@@ -27,7 +28,8 @@
 -- Group semantics (UVL): Mandatory - every child is selected with the parent; Optional - no restriction;
 -- Alternative - exactly one child; Or - at least one child; Cardinality [lower..upper] - number of selected
 -- children. Groups that became empty (a feature was removed, see KARACEING.md, open question 2) impose nothing.
--- A feature that is missing from a configuration is reported by C1, not by the tree rules.
+-- A feature that is missing from a configuration is reported by C1, not by the tree rules. A deprecated configuration
+-- feature has no feature of its name in the feature model, so the tree rules impose nothing on it; D1 and D2 report it.
 --
 -- The cross-tree constraints of the product line are generated into feature_constraints.ocl.
 
@@ -89,7 +91,9 @@ context configurationPackage::Feature inv T6_GroupCardinality:
             in n >= lower and (upper < 0 or n <= upper)))
 
 -- C1: every feature of the feature model has a counterpart, with the same name and linked by a correspondence, in
--- every configuration (feature2config adds new features to all configurations; the removal ConfigCPR removes them).
+-- every configuration (feature2config adds new features to all configurations; the removal ConfigCPR marks the
+-- configuration feature of a removed feature as deprecated where it is selected, removes it elsewhere, and removes
+-- the correspondence).
 -- A configuration without a decision for a feature is incomplete. The rule is stated per feature of the feature
 -- model: a missing configuration feature has no instance that could be reported, so the message names the feature,
 -- not the configuration.
@@ -98,11 +102,12 @@ context UVLPackage::Feature inv C1_FeatureInEveryConfiguration:
     @message "Feature {self.name} has no corresponding configuration feature in every configuration"
     configurationPackage::Configuration.allInstances().forAll(c | c.feature.select(f | f.name == self.name).exists(~))
 
--- C2: every configuration feature corresponds to the feature of the feature model with its name.
+-- C2: every configuration feature that is not deprecated corresponds to the feature of the feature model with its
+-- name (a deprecated one belongs to a removed feature and is reported by D1 or D2).
 context configurationPackage::Feature inv C2_ConfigurationFeatureInFeatureModel:
     @severity MAJOR
     @message "Configuration feature {self.name} of configuration {self.configuration} corresponds to no feature of the feature model with that name"
-    UVLPackage::Feature.allInstances().select(u | u.name == self.name).exists(~)
+    self.isDeprecated or UVLPackage::Feature.allInstances().select(u | u.name == self.name).exists(~)
 
 -- C3: every configuration has a name that no other configuration has (violations, scenarios and tests refer to the
 -- configurations by name).
@@ -110,3 +115,20 @@ context configurationPackage::Configuration inv C3_ConfigurationNameUnique:
     @severity MAJOR
     @message "Configuration {self.name} has an empty name or shares its name with another configuration"
     not (self.name == "") and configurationPackage::Configuration.allInstances().select(c | c.name == self.name).size() == 1
+
+-- D1, D2: deprecated features. When a feature is removed from the feature model, the removal ConfigCPR
+-- (FeatureEvolutionToConfig) keeps its configuration feature in the configurations that select it and marks it as
+-- deprecated; in the other configurations it removes it. A configuration is up to date again once its deprecated
+-- features are removed (by the product owner, in the configuration model).
+-- D1: a selected feature is not deprecated: the product uses a feature that the product line no longer offers.
+context configurationPackage::Feature inv D1_SelectedFeatureNotDeprecated:
+    @severity CRITICAL
+    @message "{self.name} is selected in configuration {self.configuration}, but it was removed from the feature model (deprecated)"
+    self.isSelected implies (not self.isDeprecated)
+
+-- D2: an unselected feature is not deprecated. The removal ConfigCPR leaves no such feature; it arises when the product
+-- owner deselects a deprecated feature instead of removing it, and the configuration still lists the removed feature.
+context configurationPackage::Feature inv D2_NoUnselectedDeprecatedFeature:
+    @severity MAJOR
+    @message "{self.name} was removed from the feature model and is deprecated in configuration {self.configuration}; remove it from the configuration"
+    self.isSelected or (not self.isDeprecated)

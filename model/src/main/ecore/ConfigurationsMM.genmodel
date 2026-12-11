@@ -16,6 +16,7 @@
     <genClasses ecoreClass="configurationsMM.ecore#//Feature">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configurationsMM.ecore#//Feature/name"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configurationsMM.ecore#//Feature/isSelected"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute configurationsMM.ecore#//Feature/isDeprecated"/>
       <genFeatures property="None" notify="false" createChild="false" ecoreFeature="ecore:EReference configurationsMM.ecore#//Feature/configuration"/>
     </genClasses>
   </genPackages>
