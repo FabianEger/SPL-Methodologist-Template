@@ -192,6 +192,37 @@ Rule for all of them: **there is no artefact without a feature.**
   `feature2config` (ConfigCPRs) still adds new features to all configurations (not selected). Whether a
   configuration is a valid product is left to VitruvOCL.
 
+**Features of the own domain only (decision of Fabian, 2026-12-14).** An artefact realises only features of its own
+domain (the subtree of its domain root). In the reverse FCPRs of the engineering roles (CAD, ELEC, SIM, THERMO, VAL),
+`Features of the overlapping element` links the features of the overlapping element that lie in the artefact's own
+domain; if there are none, the artefact gets a new feature (the dialogs of `New feature`, `addNewFeatureForArtefact`;
+a name that exists already is prefixed with the domain, e.g. `SimXPulseInverter`). `Existing feature` offers only the
+features of the own domain (`KARaceIngUtil.featuresOfDomain`). Exempt: the BOM and the brake specification, which
+have no variability model of their own; their artefacts realise the features of the CAD elements they overlap with.
+The requirements are no domain model: a requirement realises the features of PRJ (untagged) and traces to the features
+of the other roles (tag `trace`, `KARaceIngUtil.TRACE`); the requirements FCPR and the feature removal use the tag,
+condition (iii.b) and R1/R2 leave requirements out. Initial state (`initstate.py`, `extensions.py`): 1,053 requirements
+trace to other roles (1,069 trace links), 15 realise PRJ features; the ELEC device `BOTSSwitch`, which realised
+`des.BrakeOverTravelSwitch`, realises the new ELEC twin `elec.BOTSSwitch` (mandatory below `ShutdownCircuit`), and
+constraint C114 `elec.BOTSSwitch <=> des.BrakeOverTravelSwitch` relates the two (114 constraints; `oclgen.py`
+regenerated `feature_constraints.ocl`). The requirements of the DES feature also trace to the twin, so the 2,722
+requirement traces are unchanged. Tests: R6 and R9 map to `BOTSSwitch`; default answer `Optional` for the kind of
+group of a counterpart's new feature.
+
+**New feature into an existing group (decision of Fabian, 2026-12-13).** In every reverse FCPR (`reverse/*ToFeatureModel`),
+the answer `New feature` is followed by a question `New group` / `Existing group` (only if there is a group to offer).
+`Existing group` lists every group in the subtree below the feature of the containing element, at any depth; groups
+above it are not offered (`Kind group below Parent (members)`); the new feature joins the chosen group (`addFeatureForArtefactToGroup`).
+`New group` asks below which feature the group goes (the feature of the containing element or any feature below it, at
+any depth; asked only if there is more than one) and then the group kind. Abstract features are marked by the new attribute `UVL.ecore`
+`Feature.isAbstract` (set by `initstate.py` from the UVL keyword `abstract`; the persisted initial state has the 32
+abstract features marked). The defaults answer `New group` and the feature of the containing element as the parent of the new group. The scripted
+scenarios follow one rule (2026-12-13): join the group of the wanted kind below the wanted parent if it exists, else a
+new group below that parent. R8 (`IntermediateTyres`, new optional group below `Wheels`), 3.1-A (`XPulseInverter`,
+below `HighVoltage`) and 3.3-A (`AccumulatorMounting`, new mandatory group below `AccumulatorContainer`) keep their
+place and answer two more questions; 3.2-C (`WaterTank`) joins the existing optional group below `IntakeSystem` (same
+meaning as a new optional group, one more question); 1.3-A is not asked (`SDCHydrogen` has no group).
+
 ## Overlap CPRs
 
 **Rework of 2026-11-19.** The overlap CPRs (`consistency/.../karaceing/overlap`, one segment per metamodel pair, 47)

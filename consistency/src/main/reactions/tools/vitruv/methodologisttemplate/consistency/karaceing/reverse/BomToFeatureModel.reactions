@@ -82,14 +82,36 @@ routine proposeFeatureForArtefact(EObject artefact, EObject holder) {
         } else if (choice == partners.size() + 1) {
             mapArtefactToExistingFeature(artefact, containing)
         } else {
-            val groupKind = userInteractor.singleSelectionDialogBuilder.message("[FCPR] In which kind of group below " + containing.name + " should the new feature " + KARaceIngUtil.nameOf(artefact) + " be added?").
+            // 2026-12-13 (decision of Fabian): the new feature goes into an existing group or into a new group below a
+            // feature in the subtree of the containing element's feature (never above it)
+            val groups = new java.util.ArrayList<UVLPackage.Group>
+            groups.addAll(containing.eAllContents.toIterable.filter(UVLPackage.Group))
+            val parents = new java.util.ArrayList<UVLPackage.Feature>
+            parents.add(containing)
+            parents.addAll(containing.eAllContents.toIterable.filter(UVLPackage.Feature))
+            val placement = if (groups.isEmpty()) 0 else userInteractor.singleSelectionDialogBuilder.message("[FCPR] Should the new feature " + KARaceIngUtil.nameOf(artefact) + " be added in a new group below " + containing.name + " or one of its features, or to an existing group?").
+                        choices(Arrays.asList("New group", "Existing group")).windowModality(WindowModality.MODAL).startInteraction
+            if (placement == 1) {
+                val groupNames = new java.util.ArrayList<String>
+                for (g : groups) {
+                    groupNames.add(g.eClass().name + " group below " + (g.eContainer() as UVLPackage.Feature).name + " (" + g.feature.map[f | f.name].join(", ") + ")")
+                }
+                val index = if (groups.size() == 1) 0 else userInteractor.singleSelectionDialogBuilder.message("[FCPR] To which existing group should the new feature " + KARaceIngUtil.nameOf(artefact) + " be added?").
+                        choices(groupNames).windowModality(WindowModality.MODAL).startInteraction
+                addFeatureForArtefactToGroup(artefact, groups.get(if (index >= 0 && index < groups.size()) index else 0))
+                return
+            }
+            val parentIndex = if (parents.size() == 1) 0 else userInteractor.singleSelectionDialogBuilder.message("[FCPR] Below which feature should the new group of the new feature " + KARaceIngUtil.nameOf(artefact) + " be created?").
+                        choices(parents.map[name]).windowModality(WindowModality.MODAL).startInteraction
+            val parent = parents.get(if (parentIndex >= 0 && parentIndex < parents.size()) parentIndex else 0)
+            val groupKind = userInteractor.singleSelectionDialogBuilder.message("[FCPR] In which kind of group below " + parent.name + " should the new feature " + KARaceIngUtil.nameOf(artefact) + " be added?").
                         choices(Arrays.asList("Optional", "Mandatory", "Alternative", "Or")).windowModality(WindowModality.MODAL).startInteraction
             switch (groupKind) {
-                case 0: createOptionalFeatureForArtefact(artefact, containing)
-                case 1: createMandatoryFeatureForArtefact(artefact, containing)
-                case 2: createAlternativeFeatureForArtefact(artefact, containing)
-                case 3: createOrFeatureForArtefact(artefact, containing)
-                default: createOptionalFeatureForArtefact(artefact, containing)
+                case 0: createOptionalFeatureForArtefact(artefact, parent)
+                case 1: createMandatoryFeatureForArtefact(artefact, parent)
+                case 2: createAlternativeFeatureForArtefact(artefact, parent)
+                case 3: createOrFeatureForArtefact(artefact, parent)
+                default: createOptionalFeatureForArtefact(artefact, parent)
             }
         }
     }
@@ -171,6 +193,21 @@ routine createOptionalFeatureForArtefact(EObject artefact, uvl::Feature parentFe
         group.feature.add(feature)
         feature.group = group
         parentFeature.children.add(group)
+        addCorrespondenceBetween(feature, artefact)
+    }
+}
+
+// 2026-12-13: the new feature of an artefact in an existing group (a group in the subtree below the feature of the
+// containing element)
+routine addFeatureForArtefactToGroup(EObject artefact, uvl::Group group) {
+    create{
+        val feature = new uvl::Feature
+    }
+    update{
+        System.out.println("Adding feature " + KARaceIngUtil.nameOf(artefact) + " to the " + group.eClass().name + " group below " + (group.eContainer() as UVLPackage.Feature).name)
+        feature.name = KARaceIngUtil.nameOf(artefact)
+        group.feature.add(feature)
+        feature.group = group
         addCorrespondenceBetween(feature, artefact)
     }
 }

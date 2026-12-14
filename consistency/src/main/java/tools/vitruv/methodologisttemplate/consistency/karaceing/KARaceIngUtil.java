@@ -27,6 +27,14 @@ public final class KARaceIngUtil {
     public static final String OVERLAP = "overlap";
     /** Correspondence tag between a requirement of the PRJ specification and an artefact. */
     public static final String REQUIREMENT = "requirement";
+    /**
+     * Tag of the links between a requirement and the features of other domains (2026-12-14, decision of Fabian): a
+     * requirement traces to these features, it does not realise them. Requirements are no domain model; only a link
+     * to a feature of the PRJ domain is a mapping link (untagged).
+     */
+    public static final String TRACE = "trace";
+    /** Name of the domain root feature of the project domain (PRJ), whose features requirements realise. */
+    public static final String PRJ_ROOT = "ProjectAndRequirements";
 
     private KARaceIngUtil() {
     }
@@ -130,6 +138,46 @@ public final class KARaceIngUtil {
     public static List<Feature> featuresOfDomain(Feature anyFeatureOfDomain) {
         Feature domainRoot = domainRootOf(anyFeatureOfDomain);
         return domainRoot == null ? List.of(anyFeatureOfDomain) : featureAndDescendants(domainRoot);
+    }
+
+    /** true if both features belong to the same domain (the subtree of the same domain root feature). */
+    public static boolean sameDomain(Feature feature, Feature anyFeatureOfDomain) {
+        Feature root = domainRootOf(anyFeatureOfDomain);
+        return root != null && root == domainRootOf(feature);
+    }
+
+    /**
+     * The features that belong to the domain of the given feature (2026-12-14, decision of Fabian): an FCPR maps an
+     * artefact only to features of its own domain.
+     */
+    public static List<Feature> ofDomain(List<Feature> features, Feature anyFeatureOfDomain) {
+        return features.stream().filter(f -> sameDomain(f, anyFeatureOfDomain)).collect(Collectors.toList());
+    }
+
+    /**
+     * The name of a new feature for the artefact: the artefact's name, or, if a feature of that name exists already
+     * (feature names are unique in the product line, e.g. the ELEC feature of the element the artefact overlaps with),
+     * the name prefixed with its domain, e.g. SimXPulseInverter (2026-12-14).
+     */
+    public static String newFeatureName(EObject artefact, EObject anyElementOfFeatureModel) {
+        String name = nameOf(artefact);
+        if (findFeature(anyElementOfFeatureModel, name) == null) {
+            return name;
+        }
+        String domain = domainOf(artefact);
+        String prefix = domain.isEmpty() ? "" : domain.substring(0, 1).toUpperCase() + domain.substring(1).toLowerCase();
+        return prefix + name;
+    }
+
+    /** true for a feature of the project domain (PRJ), which requirements realise. */
+    public static boolean isPrjFeature(Feature feature) {
+        Feature root = domainRootOf(feature);
+        return root != null && PRJ_ROOT.equals(root.getName());
+    }
+
+    /** true if the link between the feature and the artefact is a trace (a requirement and a feature outside PRJ). */
+    public static boolean isTrace(Feature feature, EObject artefact) {
+        return isRequirement(artefact) && !isPrjFeature(feature);
     }
 
     /** All features of the feature model the given feature belongs to (root first). */

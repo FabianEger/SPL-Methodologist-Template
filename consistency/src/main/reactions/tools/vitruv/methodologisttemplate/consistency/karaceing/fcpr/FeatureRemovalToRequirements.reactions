@@ -41,6 +41,9 @@ routine handleArtefactsOfRemovedFeature(uvl::Feature feature, uvl::Group group) 
     update{
         val artefacts = EMFUtil.filterByMetamodel(realisations, RequirementsPackage.eINSTANCE)
         for (artefact : artefacts) {
+            // removes the link whatever its tag: the trace (tag "trace") of a feature outside PRJ and the mapping
+            // link of a PRJ feature. The domain of the feature cannot be determined here: the removed subtree is
+            // detached from the tree.
             removeCorrespondenceBetween(feature, artefact)
             if (KARaceIngUtil.isAlive(artefact)) {
                 decideOnRealisationOfRemovedFeature(feature, artefact, group)
@@ -74,7 +77,11 @@ routine decideOnRealisationOfRemovedFeature(uvl::Feature feature, EObject artefa
             removeObject(artefact)
         } else {
             System.out.println("Mapping " + KARaceIngUtil.nameOf(artefact) + " to the parent feature " + parentFeature.name)
-            addCorrespondenceBetween(parentFeature, artefact)
+            if (KARaceIngUtil.isTrace(parentFeature, artefact)) {
+                addCorrespondenceBetween(parentFeature, artefact, KARaceIngUtil.TRACE)
+            } else {
+                addCorrespondenceBetween(parentFeature, artefact)
+            }
         }
     }
 }

@@ -92,6 +92,25 @@ deprecated (`isDeprecated`); in the other configurations it removes it. The corr
 their name is left in the feature model), and no cross-tree constraint names them (the constraint CPR deletes or
 changes such constraints). A configuration is up to date again once its deprecated features are removed.
 
+**Realisation of the features (2026-12-13, decision of Fabian; `feature_realisation.ocl`).** Two rules check
+condition (iii.a) of the product-line V-SUM, on the features, not on the configurations:
+
+| Rule | Context | Checks |
+|---|---|---|
+| `R1_ConcreteFeatureRealised` (CRITICAL) | `UVLPackage::Feature` | a concrete feature corresponds (`~`) to at least one artefact of a domain model |
+| `R2_AbstractFeatureNotRealised` (MAJOR) | `UVLPackage::Feature` | an abstract feature (`Feature.isAbstract`, new in `UVL.ecore`) corresponds to no artefact; the root feature and the domain roots are exempt (they correspond to the model roots) |
+
+The artefacts are the instances of all domain metamodels (CAD, BOM, brake system, electrical, requirements, Simulink,
+test bench, thermal), except the requirements themselves (2026-12-14: the requirements are no domain model; a
+requirement traces to the features of other roles with tag `trace`, and `~` cannot tell a trace from a mapping link;
+the sections still realise the PRJ features). Without the requirements, R1 still holds and R2 reports the same 24
+features. The rules are not part of `FeatureModelConstraints.FILES` and of the configuration checks after
+every test: a mapping that violates R2 still has valid products. `FeatureModelConstraints.checkRealisation(vsum)`
+evaluates them; `FeatureModelConstraintsTest.realisationOfTheInitialState`: R1 holds, R2 reports the 24 abstract
+features below the domain roots, which group the artefacts of their child features (e.g. the assembly `PedalBox`, the
+requirements section `RuleSet`). Each rule checks `~` against every artefact, so the evaluation is slower than the tree
+rules (see the cost of `~` below); measure it before evaluating them after every test.
+
 Groups that became empty (a feature was removed; `KARACEING.md`, open question 2) impose nothing. Optional groups
 impose nothing beyond T2. A feature missing from a configuration is reported by C1 (the tree rules are stated on the
 configuration features that exist).

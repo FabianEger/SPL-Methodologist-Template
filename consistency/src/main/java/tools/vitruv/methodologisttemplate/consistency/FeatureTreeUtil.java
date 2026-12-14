@@ -71,7 +71,8 @@ public class FeatureTreeUtil {
         if (feature instanceof FeatureTree) {
             return false;
         }
-        return feature.eContainer().eContainer() instanceof FeatureTree;
+        // a feature of a removed (detached) subtree has no container
+        return feature.eContainer() != null && feature.eContainer().eContainer() instanceof FeatureTree;
     }
 
     public static boolean isRootFeatureWithoutDomainRoot(Feature rootfeature, String domainRootName) {

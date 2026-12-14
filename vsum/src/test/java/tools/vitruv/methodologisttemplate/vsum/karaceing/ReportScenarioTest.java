@@ -76,7 +76,10 @@ public class ReportScenarioTest extends KARaceIngTestBase {
 
     // ------------------------------------------------------------------ helpers
 
-    /** Answers of the reverse FCPR for a new requirement: map it to an existing feature (of any role). Register before the defaults. */
+    /**
+     * Answers of the reverse FCPR for a new requirement: trace it to an existing feature (of any role; tag "trace" for a
+     * feature outside PRJ, 2026-12-14). Register before the defaults.
+     */
     private void answerRequirementMapping(String id, String feature, String rationale) {
         answer("Existing feature", "[FCPR] The new Requirement " + id)
                 .because("Project Manager: the requirement constrains an existing function of the car, it introduces no new "
@@ -415,13 +418,14 @@ public class ReportScenarioTest extends KARaceIngTestBase {
     @Test
     @DisplayName("R6 Integration of ABS and brake over-travel switch (KA-RaceIng-6)")
     public void reportScenario6IntegratedAbsBots() {
-        answerRequirementMapping("ANF-R06", "BrakeOverTravelSwitch", "The integration requirement concerns the brake over-travel switch (and the ABS it is merged with).");
+        answerRequirementMapping("ANF-R06", "BOTSSwitch", "The integration requirement concerns the brake over-travel switch device of the electrical design (and the ABS it is merged with).");
         // the integrated unit realises the brake over-travel switch (as the BOTS device did before)
         answer("Existing feature", "[FCPR] The new Device IntegratedBrakeControlUnit")
                 .because("Variability Engineer ELEC: the integrated unit replaces two existing devices in every car; the merge is "
                         + "an implementation change, not a new product choice.");
-        answer("BrakeOverTravelSwitch", "[FCPR] To which existing feature should IntegratedBrakeControlUnit")
-                .because("The unit realises the brake over-travel switch, as the separate BOTS device did before.");
+        answer("BOTSSwitch", "[FCPR] To which existing feature should IntegratedBrakeControlUnit")
+                .because("The unit realises the ELEC feature of the brake over-travel switch, as the separate BOTS device did before "
+                        + "(an artefact realises only features of its own domain, 2026-12-14).");
         answerRemainingDialogsWithDefaults();
 
         addRequirement("ANF-R06", "ABS and brake over-travel switch shall be integrated into one brake system component");
@@ -453,7 +457,7 @@ public class ReportScenarioTest extends KARaceIngTestBase {
         });
         assertNotified("Simulation Engineer", "New block", "IntegratedBrakeControlUnit", "signal:BOTSState");
         assertTrue(correspondingNames("elec.electrical", "IntegratedBrakeControlUnit", "overlap", "sim.simulink").contains("IntegratedBrakeControlUnit"));
-        assertEquals(List.of("BrakeOverTravelSwitch"), featuresOf("elec.electrical", "IntegratedBrakeControlUnit"));
+        assertEquals(List.of("BOTSSwitch"), featuresOf("elec.electrical", "IntegratedBrakeControlUnit"));
         assertTrue(correspondingNames("prj.requirements", "ANF-221", "requirement", "elec.electrical").contains("IntegratedBrakeControlUnit"),
                 "the BOTS requirements trace to the integrated unit");
         assertNotNotified("Electrical Engineer", "Removing ShutdownCircuit/BOTSSwitch");
@@ -511,6 +515,12 @@ public class ReportScenarioTest extends KARaceIngTestBase {
         answer("New feature", "[FCPR] The new Assembly IntermediateTyres")
                 .because("Variability Engineer KIN: the intermediate tyre is a new tyre choice permitted by the regulations; it "
                         + "must be selectable per product, so it becomes a feature.");
+        answer("New group", "[FCPR] Should the new feature IntermediateTyres be added in a new group")
+                .because("Variability Engineer KIN: the intermediate tyre is an option of its own; the only group below Wheels is the "
+                        + "mandatory group of dry and wet tyres, which would make it mandatory.");
+        answer("Wheels", "[FCPR] Below which feature should the new group of the new feature IntermediateTyres")
+                .because("Variability Engineer KIN: the intermediate tyre is a third tyre set next to the dry and wet tyres, not a "
+                        + "variant of one of them, so its group goes below Wheels.");
         answer("Optional", "[FCPR] In which kind of group below Wheels should the new feature IntermediateTyres")
                 .because("Slick and rain tyres stay the standard; a car without intermediates is still valid.");
         answerRemainingDialogsWithDefaults();
@@ -542,7 +552,7 @@ public class ReportScenarioTest extends KARaceIngTestBase {
     @Test
     @DisplayName("R9 Addition of a brake over-travel monitoring sensor (KA-RaceIng-9)")
     public void reportScenario9BotsSensor() {
-        answerRequirementMapping("ANF-R09", "BrakeOverTravelSwitch", "Over-travel monitoring extends the function of the brake over-travel switch.");
+        answerRequirementMapping("ANF-R09", "BOTSSwitch", "Over-travel monitoring extends the function of the brake over-travel switch device of the electrical design.");
         answerRemainingDialogsWithDefaults();
 
         addRequirement("ANF-R09", "Brake pedal over-travel shall be detected and a warning shown to the driver");

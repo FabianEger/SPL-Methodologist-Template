@@ -99,7 +99,8 @@
    "source": "interface constraint",
    "why": "interface constraint C075: elec.HighVoltage => des.TractionMotor",
    "scenarios": [
-    "3.1-A"
+    "3.1-A",
+    "3.2-A"
    ]
   },
   {
@@ -188,6 +189,7 @@
    "source": "interface constraint",
    "why": "interface constraint C081: elec.AutonomousSystemElectrics => des.EmergencyBrakeSystem",
    "scenarios": [
+    "3.1-C",
     "3.4-A"
    ]
   },
@@ -262,6 +264,7 @@
    "source": "interface constraint",
    "why": "interface constraint C088: sim.StatusIndication => elec.AutonomousSystemElectrics",
    "scenarios": [
+    "3.1-C",
     "3.4-A"
    ]
   },
@@ -357,7 +360,9 @@
    "b": "thermo.thermal:ExhaustSystem",
    "source": "interface constraint",
    "why": "interface constraint C100: val.NoiseTest => thermo.ExhaustSystem",
-   "scenarios": []
+   "scenarios": [
+    "6.1-E"
+   ]
   },
   {
    "kind": "K7",

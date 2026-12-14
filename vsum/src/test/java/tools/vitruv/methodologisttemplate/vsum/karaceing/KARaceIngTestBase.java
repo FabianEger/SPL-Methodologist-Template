@@ -129,7 +129,8 @@ public abstract class KARaceIngTestBase {
             List<EObject> all = new ArrayList<>(List.of(root));
             root.eAllContents().forEachRemaining(all::add);
             for (EObject o : all) {
-                if (!VALUE_OBJECTS.contains(o.eClass().getName())
+                // 2026-12-14 (decision of Fabian): requirements are no domain model; they trace to features (tag "trace")
+                if (!VALUE_OBJECTS.contains(o.eClass().getName()) && !"Requirement".equals(o.eClass().getName())
                         && correspondences().getCorrespondingEObjects(o, "").stream().noneMatch(Feature.class::isInstance)) {
                     without.add(file + ": " + KARaceIngUtil.nameOf(o) + " : " + o.eClass().getName());
                 }
@@ -503,6 +504,13 @@ public abstract class KARaceIngTestBase {
                 .rule(elementName, false, "do you want to map the new feature " + feature + "?");
     }
 
+    /** Answers every matching dialog with its first choice; the label names that choice for the rationale. */
+    protected Decision answerAlwaysFirst(String label, String... messageFragments) {
+        userInteraction.onMultipleChoiceSingleSelection(d -> containsAll(d.getMessage(), messageFragments)).always()
+                .respondWithChoiceAt(0);
+        return new Decision().rule(label, false, messageFragments);
+    }
+
     /** Answers all matching dialogs with the first choice that starts with the given prefix. */
     protected Decision answerAlwaysStartingWith(String choicePrefix, String... messageFragments) {
         userInteraction.onMultipleChoiceSingleSelection(d -> containsAll(d.getMessage(), messageFragments)).always()
@@ -522,7 +530,8 @@ public abstract class KARaceIngTestBase {
         // with, otherwise the feature of its containing element
         defaultDecision(answerAlwaysStartingWith("Features of the overlapping element", "[FCPR] The new", "It overlaps with"))
                 .because("Default: a 1:1 counterpart (BOM item, mirrored block) realises the same variability as the element it was "
-                        + "created for, so it gets that element's features; no new variability is introduced.");
+                        + "created for. It gets that element's features of its own domain; a BOM item, which has no variability model, "
+                        + "gets the element's features, and a counterpart in a domain without such a feature gets a new feature (2026-12-14).");
         defaultDecision(answerAlways("Feature of the containing element", "[FCPR] The new"))
                 .because("Default: a new part of an existing artefact belongs to the variability of its container; the solution-space "
                         + "engineer introduces no new feature without a decision of the variability engineer.");
@@ -532,6 +541,18 @@ public abstract class KARaceIngTestBase {
         defaultDecision(answerAlways("Keep feature", "[FCPR] The feature", "has no realisation"))
                 .because("Default: the variability engineer, not the solution-space engineer, decides on the product line; a "
                         + "feature without realisation is kept until that decision.");
+        // 2026-12-13: a new feature goes into a new group (as before the question existed)
+        defaultDecision(answerAlways("New group", "[FCPR] Should the new feature"))
+                .because("Default: a new feature gets a group of its own below the feature of the containing element; adding it to "
+                        + "an existing alternative or or group changes the meaning of that group and is the variability engineer's decision.");
+        // 2026-12-13: a new group goes below the feature of the containing element (the first choice)
+        defaultDecision(answerAlwaysFirst("Feature of the containing element", "[FCPR] Below which feature should the new group"))
+                .because("Default: the new group goes below the feature of the containing element, as before the question existed; "
+                        + "placing it below another feature of the subtree is the variability engineer's decision.");
+        // 2026-12-14: the new feature of a counterpart (no feature of the overlapping element in its own domain) is optional
+        defaultDecision(answerAlways("Optional", "[FCPR] In which kind of group below"))
+                .because("Default: the new feature of a counterpart is optional, as the element it was created for is a choice of its "
+                        + "own domain; a mandatory feature would make every existing car invalid.");
         // a constraint that names a removed feature is deleted (the Variability Engineer could also replace the feature)
         defaultDecision(answerAlways("Delete constraint", "[Constraint] The feature", "was removed"))
                 .because("Default: a constraint over a removed feature has no meaning any more; replacing the feature would "

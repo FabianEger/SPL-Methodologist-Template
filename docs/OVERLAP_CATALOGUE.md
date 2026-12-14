@@ -64,7 +64,7 @@ Sources: evolution scenario 18, interface constraint 36, physical part 109, repo
 |---|---|---|---|---|
 | `elec.electrical:Accumulator` | `des.cad:AccumulatorContainer` | interface constraint | interface constraint C073: elec.Accumulator => des.AccumulatorContainer | 1.1-C, 3.3-A |
 | `elec.electrical:HubMotorWiring` | `des.cad:TractionMotor` | interface constraint | interface constraint C074: elec.HubMotorWiring => des.TractionMotor |  |
-| `elec.electrical:HighVoltage` | `des.cad:TractionMotor` | interface constraint | interface constraint C075: elec.HighVoltage => des.TractionMotor | 3.1-A |
+| `elec.electrical:HighVoltage` | `des.cad:TractionMotor` | interface constraint | interface constraint C075: elec.HighVoltage => des.TractionMotor | 3.1-A, 3.2-A |
 | `elec.electrical:SDCCombustion` | `des.cad:CombustionEngine` | interface constraint | interface constraint C076: elec.SDCCombustion => des.CombustionEngine | 4.3-A |
 | `elec.electrical:SDCHydrogen` | `des.cad:HydrogenTank` | interface constraint | interface constraint C077: elec.SDCHydrogen => des.HydrogenTank | 1.1-B, 1.2-A, 1.3-A, 1.4-A, 3.1-D, 3.4-B … |
 | `des.cad:BrakeOverTravelSwitch` | `elec.electrical:SDCTractionSystem` | interface constraint | interface constraint C078: des.BrakeOverTravelSwitch => elec.SDCTractionSystem / elec.SDCCombustion / elec.SDCHydrogen | R6, R9 |
@@ -72,7 +72,7 @@ Sources: evolution scenario 18, interface constraint 36, physical part 109, repo
 | `des.cad:BrakeOverTravelSwitch` | `elec.electrical:SDCHydrogen` | interface constraint | interface constraint C078: des.BrakeOverTravelSwitch => elec.SDCTractionSystem / elec.SDCCombustion / elec.SDCHydrogen | R6, R9, 1.2-A, 1.3-A, 1.4-A, 6.1-B |
 | `elec.electrical:APPSSensors` | `des.cad:AcceleratorPedal` | interface constraint | interface constraint C079: elec.APPSSensors => des.AcceleratorPedal |  |
 | `elec.electrical:ASMasterSwitch` | `des.cad:AutonomousBrakeHardware` | interface constraint | interface constraint C080: elec.ASMasterSwitch => des.AutonomousBrakeHardware |  |
-| `elec.electrical:AutonomousSystemElectrics` | `des.cad:EmergencyBrakeSystem` | interface constraint | interface constraint C081: elec.AutonomousSystemElectrics => des.EmergencyBrakeSystem | 3.4-A |
+| `elec.electrical:AutonomousSystemElectrics` | `des.cad:EmergencyBrakeSystem` | interface constraint | interface constraint C081: elec.AutonomousSystemElectrics => des.EmergencyBrakeSystem | 3.1-C, 3.4-A |
 | `elec.electrical:OverPressureRelayChain` | `des.cad:RelayContacts` | evolution scenario | needed by an evolution scenario (EXTRA_OVERLAP) | 6.1-B |
 | `des.cad:FrontCaliperMountingBracket` | `elec.electrical:FrontCaliperTemperatureSensor` | report scenario | R2: the temperature sensor is mounted on the caliper bracket | R2 |
 | `des.cad:FrontBrakeDisc` | `elec.electrical:FrontWheelSpeedSensor` | report scenario | R2/R6: the wheel speed sensor reads the disc (mounting interface) | R1 |
@@ -226,7 +226,7 @@ Sources: evolution scenario 18, interface constraint 36, physical part 109, repo
 | `val.testbench:ETCSafetyDemonstration` | `sim.simulink:ElectronicThrottleControl` | interface constraint | interface constraint C097: val.ETCSafetyDemonstration => sim.ElectronicThrottleControl |  |
 | `val.testbench:PositiveLockingDemonstration` | `elec.electrical:TSWiring` | interface constraint | interface constraint C098: val.PositiveLockingDemonstration => elec.TSWiring | 6.1-D |
 | `val.testbench:RainTest` | `elec.electrical:IsolationMonitoring` | interface constraint | interface constraint C099: val.RainTest => elec.IsolationMonitoring |  |
-| `val.testbench:NoiseTest` | `thermo.thermal:ExhaustSystem` | interface constraint | interface constraint C100: val.NoiseTest => thermo.ExhaustSystem |  |
+| `val.testbench:NoiseTest` | `thermo.thermal:ExhaustSystem` | interface constraint | interface constraint C100: val.NoiseTest => thermo.ExhaustSystem | 6.1-E |
 | `val.testbench:DriverEgressTest` | `crash.cad:DriverRestraint` | interface constraint | interface constraint C101: val.DriverEgressTest => crash.DriverRestraint |  |
 | `val.testbench:BSPDSignalInjectionTest` | `elec.electrical:BSPDTestConnector` | evolution scenario | needed by an evolution scenario (EXTRA_OVERLAP) | 6.2-C |
 | `des.cad:FrontBrakeCaliper` | `val.testbench:BrakeAssemblyBuild` | report scenario | R2: the validation engineer builds the brake assembly from the ordered parts | R2, R3 |
@@ -250,7 +250,7 @@ Sources: evolution scenario 18, interface constraint 36, physical part 109, repo
 | `sim.simulink:TSActivationAndReadyToDrive` | `elec.electrical:ReadyToDriveSound` | interface constraint | interface constraint C084: sim.TSActivationAndReadyToDrive => elec.ReadyToDriveSound & elec.SDCTractionSystem |  |
 | `sim.simulink:TSActivationAndReadyToDrive` | `elec.electrical:SDCTractionSystem` | interface constraint | interface constraint C084: sim.TSActivationAndReadyToDrive => elec.ReadyToDriveSound & elec.SDCTractionSystem |  |
 | `sim.simulink:Regeneration` | `elec.electrical:BrakeLight` | interface constraint | interface constraint C085: sim.Regeneration => elec.BrakeLight |  |
-| `sim.simulink:StatusIndication` | `elec.electrical:AutonomousSystemElectrics` | interface constraint | interface constraint C088: sim.StatusIndication => elec.AutonomousSystemElectrics | 3.4-A |
+| `sim.simulink:StatusIndication` | `elec.electrical:AutonomousSystemElectrics` | interface constraint | interface constraint C088: sim.StatusIndication => elec.AutonomousSystemElectrics | 3.1-C, 3.4-A |
 | `elec.electrical:CellTemperatureMonitoring` | `sim.simulink:CellTemperatureDerating` | evolution scenario | needed by an evolution scenario (EXTRA_OVERLAP) | 1.2-C |
 | `sim.simulink:ASStateMachine` | `elec.electrical:AutonomousSystemElectrics` | evolution scenario | needed by an evolution scenario (EXTRA_OVERLAP) | 3.1-C, 3.4-A |
 | `sim.simulink:ROS1StateMachineNode` | `elec.electrical:ROS1BridgePort` | evolution scenario | needed by an evolution scenario (EXTRA_OVERLAP) | 6.1-C |

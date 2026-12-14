@@ -20,6 +20,7 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute UVL.ecore#//Feature/name"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute UVL.ecore#//Feature/lower"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute UVL.ecore#//Feature/upper"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute UVL.ecore#//Feature/isAbstract"/>
       <genFeatures children="true" createChild="true" propertySortChoices="true" ecoreFeature="ecore:EReference UVL.ecore#//Feature/attribute"/>
       <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference UVL.ecore#//Feature/group"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference UVL.ecore#//Feature/children"/>

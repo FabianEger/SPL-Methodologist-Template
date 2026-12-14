@@ -53,7 +53,7 @@ public class InitialStateTest extends KARaceIngTestBase {
                     features++;
                 }
             }
-            assertEquals(259, features, "features incl. the root feature");
+            assertEquals(260, features, "features incl. the root feature and the twin feature elec.BOTSSwitch");
             assertEquals(4, view.getRootObjects(CADDocument.class).size(), "CAD documents of DES, CRASH, KIN, AERO");
             assertEquals(InitialStateLoader.CARS, root(view, ConfigurationModel.class).getConfiguration().stream().map(Configuration::getName).toList(),
                     "configurations named after their car");
@@ -117,7 +117,7 @@ public class InitialStateTest extends KARaceIngTestBase {
         Configuration cv2 = readConfiguration("CV2");
         Configuration cv1 = readConfiguration("CV1");
         for (Configuration configuration : List.of(ev3, cv2, cv1)) {
-            assertEquals(259, configuration.getFeature().size());
+            assertEquals(260, configuration.getFeature().size());
         }
         assertTrue(configFeature(ev3, "Electric").isIsSelected());
         assertTrue(configFeature(cv2, "H2Combustion").isIsSelected());

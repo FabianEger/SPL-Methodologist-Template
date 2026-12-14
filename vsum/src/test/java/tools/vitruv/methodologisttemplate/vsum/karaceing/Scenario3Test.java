@@ -104,6 +104,12 @@ public class Scenario3Test extends KARaceIngTestBase {
         answer("New feature", "[FCPR] The new Device XPulseInverter in the ELEC model has no feature")
                 .because("Variability Engineer ELEC: the XPulse inverter is an alternative motor controller (ANF-608) that not "
                         + "every electric car gets; mapping it to elec.HighVoltage would put it into every car with an HV system.");
+        answer("New group", "[FCPR] Should the new feature XPulseInverter be added in a new group")
+                .because("Variability Engineer ELEC: the groups below HighVoltage are mandatory parts of every HV system and the "
+                        + "alternative of the enclosures; the inverter is none of them.");
+        answer("HighVoltage", "[FCPR] Below which feature should the new group of the new feature XPulseInverter")
+                .because("Variability Engineer ELEC: the motor controller belongs to the HV system as a whole, not to one of its "
+                        + "parts such as the accumulator.");
         answer("Optional", "[FCPR] In which kind of group below HighVoltage should the new feature XPulseInverter")
                 .because("The old inverter stays a valid choice for existing cars, so the new inverter is optional.");
         answerRemainingDialogsWithDefaults();
@@ -268,8 +274,11 @@ public class Scenario3Test extends KARaceIngTestBase {
         answer("New feature", "[FCPR] The new Assembly WaterTank in the DES model has no feature")
                 .because("Variability Engineer DES: only cars with water injection carry the water tank (mass, packaging); DES has "
                         + "no feature for it, so a new DES feature is added (the DES problem space did not reflect the change).");
-        answer("Optional", "[FCPR] In which kind of group below IntakeSystem should the new feature WaterTank")
-                .because("Cars without water injection are still valid products, so the tank is optional.");
+        answer("Existing group", "[FCPR] Should the new feature WaterTank be added in a new group")
+                .because("Variability Engineer DES: cars without water injection are still valid products, so the tank is optional; "
+                        + "IntakeSystem already has an optional group, and joining it means the same as a new optional group.");
+        answer("Optional group below IntakeSystem (IntakeMountingMaterials)", "[FCPR] To which existing group should the new feature WaterTank")
+                .because("The optional group below IntakeSystem, next to the intake mounting materials.");
         answerRemainingDialogsWithDefaults();
 
         change(List.of(ThermalAnalysisModel.class), view -> {
@@ -285,6 +294,11 @@ public class Scenario3Test extends KARaceIngTestBase {
         assertEquals(List.of("IntakeSystem"), featuresOf("des.cad", "InjectorBosses"));
         assertNotified("Thermodynamics Engineer", "IntakeSystem", "InjectorBosses added", "WaterInjection");
         assertEquals(List.of("WaterTank"), featuresOf("des.cad", "WaterTank"));
+        boolean sameGroup = read(List.of(UVLModel.class), view -> {
+            UVLModel model = root(view, UVLModel.class);
+            return KARaceIngUtil.findFeature(model, "WaterTank").getGroup() == KARaceIngUtil.findFeature(model, "IntakeMountingMaterials").getGroup();
+        });
+        assertTrue(sameGroup, "WaterTank joined the optional group of IntakeMountingMaterials");
         assertAddedUnselected("CV2", "WaterTank");
     }
 
@@ -299,6 +313,12 @@ public class Scenario3Test extends KARaceIngTestBase {
         answer("New feature", "[FCPR] The new Assembly AccumulatorMounting in the DES model has no feature")
                 .because("Variability Engineer DES: the attachment is specified by the rules for every accumulator and is tracked "
                         + "as a part of the product line of its own (it is inspected separately).");
+        answer("New group", "[FCPR] Should the new feature AccumulatorMounting be added in a new group")
+                .because("Variability Engineer DES: the only group below AccumulatorContainer is the alternative of the container "
+                        + "materials; the attachment is not a material.");
+        answer("AccumulatorContainer", "[FCPR] Below which feature should the new group of the new feature AccumulatorMounting")
+                .because("Variability Engineer DES: every container needs the attachment, whatever its material, so the group goes "
+                        + "below AccumulatorContainer, not below one of the materials.");
         answer("Mandatory", "[FCPR] In which kind of group below AccumulatorContainer should the new feature AccumulatorMounting")
                 .because("Every accumulator container needs the attachment, so the feature is mandatory; existing configurations "
                         + "that do not select it become outdated (VitruvOCL T3).");

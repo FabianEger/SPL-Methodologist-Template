@@ -49,8 +49,36 @@ public class FeatureModelConstraintsTest extends KARaceIngTestBase {
     public void initialStateIsValid() {
         FeatureModelConstraints.Report report = checkConfigurations();
         assertTrue(report.notEvaluated().isEmpty(), "all constraints compile and evaluate: " + report.notEvaluated());
-        assertEquals(11 + 113, report.constraints().size(), "11 tree / consistency / deprecation rules + 113 cross-tree constraints (13 of them with a value comparison: presence part only)");
+        assertEquals(11 + 114, report.constraints().size(), "11 tree / consistency / deprecation rules + 114 cross-tree constraints (C001-C113 from the models, C114 from extensions.py; 13 of them with a value comparison: presence part only)");
         assertTrue(report.valid(), report.summary() + " " + report.violations());
+    }
+
+    /**
+     * 2026-12-13: the realisation rules (condition (iii.a)). Every concrete feature has an artefact (R1). R2 reports the
+     * abstract features that have one: the 24 abstract features below the domain roots group the artefacts of their child
+     * features (an assembly, a requirements section, a Simulink subsystem); the root feature and the domain roots are
+     * exempt.
+     */
+    @Test
+    @DisplayName("Realisation: every concrete feature has an artefact; the abstract features with an artefact are reported")
+    public void realisationOfTheInitialState() {
+        FeatureModelConstraints.Report report = FeatureModelConstraints.checkRealisation(vsum);
+        assertTrue(report.notEvaluated().isEmpty(), "both rules compile and evaluate: " + report.notEvaluated());
+        assertEquals(2, report.constraints().size(), report.summary());
+        assertFalse(report.violated().contains("R1_ConcreteFeatureRealised"), report.summary() + " " + report.messages("R1_ConcreteFeatureRealised"));
+        Set<String> abstractWithArtefact = Set.of("ActiveAirMovement", "AutonomousFunctions", "BrakeSystem", "Combustion",
+                "CombustionPowertrain", "CompetitionClasses", "ControlFunctions", "CoolingAndLubrication", "DevelopmentType",
+                "DynamicTests", "ElectricDrive", "ImpactStructures", "Indicators", "Injection", "LowVoltage", "PedalBox",
+                "Powertrain", "PowertrainIntegration", "ProjectGoals", "RuleSet", "ShutdownCircuit", "TechnicalInspection",
+                "TractionSystemControl", "VehicleExterior");
+        Set<String> reported = new java.util.TreeSet<>();
+        for (String message : report.messages("R2_AbstractFeatureNotRealised")) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("Feature \"?(\\w+)").matcher(message);
+            if (m.find()) {
+                reported.add(m.group(1));
+            }
+        }
+        assertEquals(new java.util.TreeSet<>(abstractWithArtefact), reported, report.summary());
     }
 
     @Test

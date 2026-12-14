@@ -811,6 +811,13 @@ context configurationPackage::Configuration inv C113:
     (self.feature.exists(f | f.name == "AutonomousSystemElectrics" and f.isSelected) implies
         ((self.feature.exists(f | f.name == "SDCTractionSystem" and f.isSelected) or self.feature.exists(f | f.name == "SDCCombustion" and f.isSelected)) or self.feature.exists(f | f.name == "SDCHydrogen" and f.isSelected)))
 
+-- C114 (extensions.py): elec.BOTSSwitch <=> des.BrakeOverTravelSwitch
+context configurationPackage::Configuration inv C114:
+    @severity CRITICAL
+    @message "Configuration {self.name} violates C114: BOTSSwitch <=> BrakeOverTravelSwitch"
+    ((self.feature.exists(f | f.name == "BOTSSwitch" and f.isSelected) implies self.feature.exists(f | f.name == "BrakeOverTravelSwitch" and f.isSelected)) and
+        (self.feature.exists(f | f.name == "BrakeOverTravelSwitch" and f.isSelected) implies self.feature.exists(f | f.name == "BOTSSwitch" and f.isSelected)))
+
 -- ---------------------------------------------------------------------------------------------------------
 -- Value comparisons not checked on configurations (13 constraints): the configuration metamodel
 -- stores no values of typed features, so only the presence part of these constraints is checked above

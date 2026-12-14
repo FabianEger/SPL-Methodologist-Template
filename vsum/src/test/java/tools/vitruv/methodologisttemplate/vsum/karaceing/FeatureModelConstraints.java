@@ -29,6 +29,12 @@ public final class FeatureModelConstraints {
     public static final Path FEATURE_TREE = DIRECTORY.resolve("feature_tree.ocl");
     public static final Path FEATURE_CONSTRAINTS = DIRECTORY.resolve("feature_constraints.ocl");
     public static final List<Path> FILES = List.of(FEATURE_TREE, FEATURE_CONSTRAINTS);
+    /**
+     * 2026-12-13: the realisation of the features (R1: a concrete feature has an artefact; R2: an abstract feature has
+     * none, except the roots), condition (iii.a). They check the mapping, not the configurations, so they are not part
+     * of {@link #FILES} and of {@link Report#valid()} of the configuration checks; see {@link #checkRealisation}.
+     */
+    public static final Path FEATURE_REALISATION = DIRECTORY.resolve("feature_realisation.ocl");
 
     private static final Pattern NAME = Pattern.compile("inv\\s+(\\w+)\\s*:");
     private static final Pattern BLOCK = Pattern.compile("\\[(\\w+)\\]\\s+(\\w+).*?Message\\s*:\\s*([^\\n]*)", Pattern.DOTALL);
@@ -99,6 +105,11 @@ public final class FeatureModelConstraints {
     /** Registers the VSUM with VitruvOCL and evaluates all constraint files against its current state. */
     public static Report check(VirtualModel vsum) {
         return check(vsum, FILES);
+    }
+
+    /** The realisation rules R1 and R2 ({@link #FEATURE_REALISATION}) on the current state of the VSUM. */
+    public static Report checkRealisation(VirtualModel vsum) {
+        return check(vsum, List.of(FEATURE_REALISATION));
     }
 
     /** As above, with the given constraint files (e.g. the {@link ConstraintStore} of a test). */

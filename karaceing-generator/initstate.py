@@ -72,6 +72,8 @@ def new(mm, cls, **kw):
 # ----------------------------------------------------------------------------- feature model
 M = f'{SPL}/models/'
 feats, cons, roots = U.load_composite([(M + 'KARaceIngSPL.uvl', '')] + [(M + r.upper() + '.uvl', r + '.') for r in ROLES])
+import extensions as X                                           # 2026-12-14: twin features of other domains (ELEC BOTS)
+X.extend(feats, cons)
 DOMAIN_ROOT = {r: roots[r + '.'] for r in ROLES}              # 'des' -> 'des.DesignEngineering'
 children = defaultdict(list)                                     # parent -> [child] in model order
 groups = OrderedDict()                                           # gkey -> (parent, kind, [children])
@@ -104,6 +106,8 @@ def mk_feature(q):
     d = feats[q]
     t = d.get('type')
     f = new('UVL', 'Feature', name=short(q))
+    if d.get('abstract'):                   # 2026-12-13: UVL.ecore Feature.isAbstract (the UVL keyword abstract)
+        f.isAbstract = True
     if t:                                   # typed feature: the UVL metamodel's Integer/Float/String attribute
         f.attribute.append(new('UVL', {'Integer': 'Integer', 'Real': 'Float', 'String': 'String'}[t]))
     FEATURE[q] = f
@@ -178,6 +182,7 @@ for code, label, fn, col in CARS:
     d = json.load(open(f'{SPL}/configurations/{fn}'))
     sel = dict(d['config'])
     sel.update(d.get('example_completion') or {})
+    X.complete(sel)
     CFG[code] = sel
 
 
@@ -452,6 +457,8 @@ def tree_model(role):
         return []
 
     def realise(q, container_ref):
+        if q in X.twin_features():               # realised by an element of a report scenario (tree_add, realises=...)
+            return
         name = NAME_OVERRIDE.get(q, short(q))
         d = feats[q]
         if role == 'val' and is_leaf(q):
@@ -651,7 +658,7 @@ for pos in ['Front', 'Rear']:
 d = tree_add('elec', 'BrakeSensors', 'electrical', 'Device', 'ABSControlUnit', kind=SENSOR.getEEnumLiteral('ControlUnit'), partNumber='ABS-7')
 for pn, sig in [('WheelSpeedFront', 'front_wheel_speed'), ('WheelSpeedRear', 'rear_wheel_speed'), ('ValveCommand', 'abs_valve_command')]:
     d.pins.append(new('electrical', 'Pin', name=pn, signal=sig))
-d = tree_add('elec', 'ShutdownCircuit', 'electrical', 'Device', 'BOTSSwitch', realises='des.BrakeOverTravelSwitch',
+d = tree_add('elec', 'ShutdownCircuit', 'electrical', 'Device', 'BOTSSwitch', realises='elec.BOTSSwitch',
              kind=SENSOR.getEEnumLiteral('Switch'), partNumber='BOTS-1', mountingPosition='BrakePedal')
 d.pins.append(new('electrical', 'Pin', name='BOTSState', signal='bots_sdc_open'))
 # SIM signal parameters mirror the pins of the ELEC counterparts (rule AR11)
@@ -721,7 +728,7 @@ for name, txt, e in CONSTRAINTS:
     vs = [v for v in dict.fromkeys(vars_of(e)) if role_of(v) not in (None, 'prj')]
     for i, a in enumerate(vs):
         for b in vs[i + 1:]:
-            if role_of(a) != role_of(b):
+            if role_of(a) != role_of(b) and not X.is_twin_pair(a, b):
                 OVERLAP.append((a, b, f'interface constraint {name}: {txt}'))
 seen = set()
 for a, b, why in OVERLAP:
@@ -1046,22 +1053,33 @@ for a, b, t in CORR:
 added = defaultdict(int)
 
 
-def map_to(o, feature_refs, why):
+def map_to(o, feature_refs, why, tag=''):
     for fr in dict.fromkeys(feature_refs):
-        CORR.append((fr, elem_ref(o), ''))
-        FEATURES_OF[id(o)].append(fr)
+        CORR.append((fr, elem_ref(o), tag))
+        if tag == '':
+            FEATURES_OF[id(o)].append(fr)
     added[why] += 1
 
 
-# requirements -> mapped features (all of them, PRJ features included)
+# requirements -> features. 2026-12-14 (decision of Fabian): the requirements are no domain model. A requirement
+# realises the features of PRJ (mapping link) and traces to the features of the other domains (tag "trace"); a
+# requirement without a PRJ feature needs no mapping link (condition (iii.b) covers the domain models only).
 for req in [x for x in ROOTS['prj.requirements'].eAllContents() if x.eClass.name == 'Requirement']:
-    map_to(req, [f'karaceing.uvl#name:{short(q)}' for q in REQ_FEATURES[req.name]], 'requirement -> mapped features')
+    fs = X.with_twins(REQ_FEATURES[req.name])
+    prj = [q for q in fs if role_of(q) == 'prj']
+    other = [q for q in fs if role_of(q) != 'prj']
+    if prj:
+        map_to(req, [f'karaceing.uvl#name:{short(q)}' for q in prj], 'requirement -> mapped PRJ features')
+    if other:
+        map_to(req, [f'karaceing.uvl#name:{short(q)}' for q in other], 'requirement -> traced features', 'trace')
 # all remaining artefacts: feature of the nearest containing element that has one (parents before children; the
 # role models first, so that BOM items and brake components find the features of the overlapping CAD elements)
 for fn in [m.file for m in MODELS.values()] + ['karaceing.bom', 'des.brakesystem']:
     root = ROOTS[fn]
     for o in [root] + list(root.eAllContents()):
         if o.eClass.name in EXEMPT or FEATURES_OF[id(o)]:
+            continue
+        if o.eClass.name == 'Requirement':        # 2026-12-14: requirements are no domain model (see above)
             continue
         if fn in ('karaceing.bom', 'des.brakesystem') and o.eContainer() is not None:
             partners = OVERLAP_OF[id(o)]
@@ -1079,7 +1097,7 @@ for fn in [m.file for m in MODELS.values()] + ['karaceing.bom', 'des.brakesystem
         assert p is not None, (fn, o)
         map_to(o, FEATURES_OF[id(p)][:1], f'{fn.split(".")[1]}: feature of the containing element')
 missing = [(fn, o.eClass.name, getattr(o, 'name', None)) for fn in ARTEFACT_FILES for o in [ROOTS[fn]] + list(ROOTS[fn].eAllContents())
-           if o.eClass.name not in EXEMPT and not FEATURES_OF[id(o)]]
+           if o.eClass.name not in EXEMPT and o.eClass.name != 'Requirement' and not FEATURES_OF[id(o)]]
 assert not missing, missing[:10]
 print('feature correspondences added for artefacts without feature:', dict(added))
 
@@ -1090,7 +1108,7 @@ print('feature correspondences added for artefacts without feature:', dict(added
 # verify (TestCase.verifiedRequirements).
 REQS_OF_FEATURE = defaultdict(list)
 for rid, fs in REQ_FEATURES.items():
-    for q in dict.fromkeys(fs):
+    for q in dict.fromkeys(X.with_twins(fs)):
         REQS_OF_FEATURE[f'karaceing.uvl#name:{short(q)}'].append(rid)
 for rid, vals in ALLOWED_VALUES.items():
     MODELS['prj'].by_name[rid].allowedValues.extend(vals)

@@ -1,0 +1,51 @@
+-- KA-RaceIng product line: the realisation of the features (condition (iii.a) of a consistent product line V-SUM) as
+-- VitruvOCL (OCL#) constraints. Added on 2026-12-13 (decision of Fabian).
+--
+-- R1: every concrete feature corresponds to at least one artefact of a domain model.
+-- R2: an abstract feature (UVL.ecore Feature.isAbstract, the UVL keyword abstract) corresponds to no artefact. The root
+--     feature of the product line and the domain root features are exempt: a domain root corresponds to the root
+--     element of its domain model (FCPR step 1).
+--
+-- These rules check the mapping, not the configurations, so they are kept apart from feature_tree.ocl: a product line
+-- whose mapping violates R2 still has valid products (FeatureModelConstraints.checkRealisation).
+-- In the initial state, R2 reports the 24 abstract features that group the artefacts of their child features (an
+-- assembly such as PedalBox in des.cad, a requirements section such as RuleSet).
+--
+-- The artefacts are the instances of the classes of the domain metamodels that the FCPRs map: every class except the
+-- feature model, the configurations and the requirements (2026-12-14, decision of Fabian: the requirements are no
+-- domain model; a requirement traces to features (tag "trace"), and ~ cannot tell a trace from a mapping link). The
+-- sections of the requirements specification still realise the features of PRJ. The correspondence operator (~) looks up correspondences of any tag; the
+-- feature links of the FCPRs are untagged. Each check scans the instances of one metamodel after the other; with
+-- about 4,000 artefacts the evaluation is much slower than the tree rules (see VITRUVOCL.md, the cost of ~).
+
+-- R1: a concrete feature has at least one artefact.
+context UVLPackage::Feature inv R1_ConcreteFeatureRealised:
+    @severity CRITICAL
+    @message "Feature {self.name} is concrete, but no artefact of a domain model realises it"
+    self.isAbstract or
+        cad::DocumentObject.allInstances().exists(~) or cad::CADDocument.allInstances().exists(~) or
+        bom::Item.allInstances().exists(~) or bom::BOM.allInstances().exists(~) or
+        brakesystem::BrakeComponent.allInstances().exists(~) or brakesystem::Brakesystem.allInstances().exists(~) or
+        electrical::ElectricalElement.allInstances().exists(~) or electrical::ElectricalDesign.allInstances().exists(~) or
+        requirements::Section.allInstances().exists(~) or
+        requirements::RequirementsSpecification.allInstances().exists(~) or
+        simulink::SimulinkElement.allInstances().exists(~) or
+        testbench::TestElement.allInstances().exists(~) or testbench::TestBenchConfiguration.allInstances().exists(~) or
+        thermal::ThermalElement.allInstances().exists(~) or thermal::ThermalAnalysisModel.allInstances().exists(~)
+
+-- R2: an abstract feature has no artefact, except the root feature and the domain roots.
+context UVLPackage::Feature inv R2_AbstractFeatureNotRealised:
+    @severity MAJOR
+    @message "Feature {self.name} is abstract, but an artefact of a domain model realises it"
+    let root = UVLPackage::FeatureTree.allInstances().exists(t | t.root.feature.exists(r | r.name == self.name or
+            r.children.exists(g | g.feature.exists(u | u.name == self.name))))
+    in (self.isAbstract and not root) implies not (
+        cad::DocumentObject.allInstances().exists(~) or cad::CADDocument.allInstances().exists(~) or
+        bom::Item.allInstances().exists(~) or bom::BOM.allInstances().exists(~) or
+        brakesystem::BrakeComponent.allInstances().exists(~) or brakesystem::Brakesystem.allInstances().exists(~) or
+        electrical::ElectricalElement.allInstances().exists(~) or electrical::ElectricalDesign.allInstances().exists(~) or
+        requirements::Section.allInstances().exists(~) or
+        requirements::RequirementsSpecification.allInstances().exists(~) or
+        simulink::SimulinkElement.allInstances().exists(~) or
+        testbench::TestElement.allInstances().exists(~) or testbench::TestBenchConfiguration.allInstances().exists(~) or
+        thermal::ThermalElement.allInstances().exists(~) or thermal::ThermalAnalysisModel.allInstances().exists(~))

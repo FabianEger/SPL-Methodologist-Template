@@ -34,6 +34,8 @@ ROLES = ['prj', 'des', 'crash', 'kin', 'aero', 'thermo', 'elec', 'sim', 'val']
 
 M = f'{SPL}/models/'
 feats, cons, roots = U.load_composite([(M + 'KARaceIngSPL.uvl', '')] + [(M + r.upper() + '.uvl', r + '.') for r in ROLES])
+import extensions as X                                           # 2026-12-14: twin features of other domains (ELEC BOTS)
+X.extend(feats, cons)
 short = {q: q.split('.')[-1] for q in feats}
 assert len(set(short.values())) == len(short), 'feature names must be unique without the role prefix'
 

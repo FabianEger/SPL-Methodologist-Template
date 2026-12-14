@@ -2,11 +2,11 @@
 <uvl:UVLModel xmlns:xmi="http://www.omg.org/XMI" xmlns:uvl="http://vitruv.tools/methodologisttemplate/uvl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmi:version="2.0">
   <tree>
     <root xsi:type="uvl:Mandatory">
-      <feature name="KARaceIngSPL" group="//@tree/@root">
+      <feature name="KARaceIngSPL" isAbstract="true" group="//@tree/@root">
         <children xsi:type="uvl:Mandatory">
-          <feature name="ProjectAndRequirements" group="//@tree/@root/@feature.0/@children.0">
+          <feature name="ProjectAndRequirements" isAbstract="true" group="//@tree/@root/@feature.0/@children.0">
             <children xsi:type="uvl:Mandatory">
-              <feature name="RuleSet" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0">
+              <feature name="RuleSet" isAbstract="true" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0">
                 <children xsi:type="uvl:Alternative">
                   <feature name="FS2019" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0/@feature.0/@children.0"/>
                   <feature name="FS2025" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0/@feature.0/@children.0">
@@ -16,9 +16,9 @@
                   </feature>
                 </children>
               </feature>
-              <feature name="CompetitionClasses" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0">
+              <feature name="CompetitionClasses" isAbstract="true" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0">
                 <children xsi:type="uvl:Mandatory">
-                  <feature name="Powertrain" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0/@feature.1/@children.0">
+                  <feature name="Powertrain" isAbstract="true" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0/@feature.1/@children.0">
                     <children xsi:type="uvl:Alternative">
                       <feature name="Electric" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0/@feature.1/@children.0/@feature.0/@children.0"/>
                       <feature name="Petrol" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0/@feature.1/@children.0/@feature.0/@children.0"/>
@@ -34,17 +34,17 @@
                 </children>
                 <children xsi:type="uvl:Optional">
                   <feature name="Driverless" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0/@feature.1/@children.1"/>
-                  <feature name="Combustion" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0/@feature.1/@children.1"/>
+                  <feature name="Combustion" isAbstract="true" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0/@feature.1/@children.1"/>
                 </children>
               </feature>
-              <feature name="DevelopmentType" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0">
+              <feature name="DevelopmentType" isAbstract="true" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0">
                 <children xsi:type="uvl:Alternative">
                   <feature name="NewDevelopment" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0/@feature.2/@children.0"/>
                   <feature name="Conversion" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0/@feature.2/@children.0"/>
                 </children>
               </feature>
               <feature name="VehicleConcept" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0"/>
-              <feature name="ProjectGoals" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0">
+              <feature name="ProjectGoals" isAbstract="true" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0">
                 <children xsi:type="uvl:Mandatory">
                   <feature name="MaxVehicleMass" group="//@tree/@root/@feature.0/@children.0/@feature.0/@children.0/@feature.4/@children.0">
                     <attribute xsi:type="uvl:Integer"/>
@@ -57,7 +57,7 @@
         <children xsi:type="uvl:Mandatory">
           <feature name="DesignEngineering" group="//@tree/@root/@feature.0/@children.1">
             <children xsi:type="uvl:Mandatory">
-              <feature name="VehicleExterior" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0">
+              <feature name="VehicleExterior" isAbstract="true" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0">
                 <children xsi:type="uvl:Mandatory">
                   <feature name="Bodywork" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.0/@children.0">
                     <children xsi:type="uvl:Optional">
@@ -80,7 +80,7 @@
                   <feature name="HeadRestraint" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.1/@children.0"/>
                   <feature name="RollHoopPadding" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.1/@children.0"/>
                   <feature name="LegProtection" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.1/@children.0"/>
-                  <feature name="PedalBox" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.1/@children.0">
+                  <feature name="PedalBox" isAbstract="true" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.1/@children.0">
                     <children xsi:type="uvl:Mandatory">
                       <feature name="BrakePedal" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.1/@children.0/@feature.6/@children.0"/>
                       <feature name="AcceleratorPedal" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.1/@children.0/@feature.6/@children.0"/>
@@ -88,7 +88,7 @@
                   </feature>
                 </children>
               </feature>
-              <feature name="BrakeSystem" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0">
+              <feature name="BrakeSystem" isAbstract="true" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0">
                 <children xsi:type="uvl:Mandatory">
                   <feature name="HydraulicBrakes" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.2/@children.0">
                     <children xsi:type="uvl:Optional">
@@ -122,7 +122,7 @@
                   </feature>
                 </children>
               </feature>
-              <feature name="PowertrainIntegration" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0">
+              <feature name="PowertrainIntegration" isAbstract="true" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0">
                 <children xsi:type="uvl:Mandatory">
                   <feature name="DrivetrainGuards" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.3/@children.0">
                     <children xsi:type="uvl:Mandatory">
@@ -147,7 +147,7 @@
                   </feature>
                 </children>
                 <children xsi:type="uvl:Optional">
-                  <feature name="CombustionPowertrain" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.3/@children.1">
+                  <feature name="CombustionPowertrain" isAbstract="true" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.3/@children.1">
                     <children xsi:type="uvl:Mandatory">
                       <feature name="CombustionEngine" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.3/@children.1/@feature.0/@children.0">
                         <children xsi:type="uvl:Mandatory">
@@ -199,7 +199,7 @@
                               <feature name="MetalBraidedHose" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.3/@children.1/@feature.0/@children.0/@feature.1/@children.0/@feature.1/@children.1"/>
                             </children>
                           </feature>
-                          <feature name="Injection" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.3/@children.1/@feature.0/@children.0/@feature.1/@children.0">
+                          <feature name="Injection" isAbstract="true" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.3/@children.1/@feature.0/@children.0/@feature.1/@children.0">
                             <children xsi:type="uvl:Alternative">
                               <feature name="PortInjection" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.3/@children.1/@feature.0/@children.0/@feature.1/@children.0/@feature.2/@children.0"/>
                               <feature name="DirectInjection" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.3/@children.1/@feature.0/@children.0/@feature.1/@children.0/@feature.2/@children.0"/>
@@ -213,7 +213,7 @@
                       </feature>
                     </children>
                   </feature>
-                  <feature name="ElectricDrive" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.3/@children.1">
+                  <feature name="ElectricDrive" isAbstract="true" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.3/@children.1">
                     <children xsi:type="uvl:Mandatory">
                       <feature name="TractionMotor" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.3/@children.1/@feature.1/@children.0"/>
                       <feature name="AccumulatorContainer" group="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.3/@children.1/@feature.1/@children.0">
@@ -266,7 +266,7 @@
           </feature>
         </children>
         <children xsi:type="uvl:Mandatory">
-          <feature name="CrashStructure" group="//@tree/@root/@feature.0/@children.2">
+          <feature name="CrashStructure" isAbstract="true" group="//@tree/@root/@feature.0/@children.2">
             <children xsi:type="uvl:Mandatory">
               <feature name="PrimaryStructure" group="//@tree/@root/@feature.0/@children.2/@feature.0/@children.0">
                 <children xsi:type="uvl:Mandatory">
@@ -292,7 +292,7 @@
                   </feature>
                   <feature name="FrontBulkhead" group="//@tree/@root/@feature.0/@children.2/@feature.0/@children.0/@feature.0/@children.0"/>
                   <feature name="FrontBulkheadSupport" group="//@tree/@root/@feature.0/@children.2/@feature.0/@children.0/@feature.0/@children.0"/>
-                  <feature name="ImpactStructures" group="//@tree/@root/@feature.0/@children.2/@feature.0/@children.0/@feature.0/@children.0">
+                  <feature name="ImpactStructures" isAbstract="true" group="//@tree/@root/@feature.0/@children.2/@feature.0/@children.0/@feature.0/@children.0">
                     <children xsi:type="uvl:Mandatory">
                       <feature name="SideImpactStructure" group="//@tree/@root/@feature.0/@children.2/@feature.0/@children.0/@feature.0/@children.0/@feature.4/@children.0">
                         <children xsi:type="uvl:Optional">
@@ -376,10 +376,10 @@
           </feature>
         </children>
         <children xsi:type="uvl:Mandatory">
-          <feature name="Aerodynamics" group="//@tree/@root/@feature.0/@children.4">
+          <feature name="Aerodynamics" isAbstract="true" group="//@tree/@root/@feature.0/@children.4">
             <children xsi:type="uvl:Mandatory">
               <feature name="AeroDevices" group="//@tree/@root/@feature.0/@children.4/@feature.0/@children.0"/>
-              <feature name="ActiveAirMovement" group="//@tree/@root/@feature.0/@children.4/@feature.0/@children.0">
+              <feature name="ActiveAirMovement" isAbstract="true" group="//@tree/@root/@feature.0/@children.4/@feature.0/@children.0">
                 <children xsi:type="uvl:Optional">
                   <feature name="PoweredUnderbodyFanBan" group="//@tree/@root/@feature.0/@children.4/@feature.0/@children.0/@feature.1/@children.0"/>
                   <feature name="ActiveAirDevice" group="//@tree/@root/@feature.0/@children.4/@feature.0/@children.0/@feature.1/@children.0"/>
@@ -397,10 +397,10 @@
           </feature>
         </children>
         <children xsi:type="uvl:Mandatory">
-          <feature name="Thermodynamics" group="//@tree/@root/@feature.0/@children.5">
+          <feature name="Thermodynamics" isAbstract="true" group="//@tree/@root/@feature.0/@children.5">
             <children xsi:type="uvl:Mandatory">
               <feature name="DriverHeatProtection" group="//@tree/@root/@feature.0/@children.5/@feature.0/@children.0"/>
-              <feature name="CoolingAndLubrication" group="//@tree/@root/@feature.0/@children.5/@feature.0/@children.0">
+              <feature name="CoolingAndLubrication" isAbstract="true" group="//@tree/@root/@feature.0/@children.5/@feature.0/@children.0">
                 <children xsi:type="uvl:Mandatory">
                   <feature name="CoolingSystem" group="//@tree/@root/@feature.0/@children.5/@feature.0/@children.0/@feature.1/@children.0">
                     <children xsi:type="uvl:Optional">
@@ -440,9 +440,9 @@
           </feature>
         </children>
         <children xsi:type="uvl:Mandatory">
-          <feature name="ElectricalEngineering" group="//@tree/@root/@feature.0/@children.6">
+          <feature name="ElectricalEngineering" isAbstract="true" group="//@tree/@root/@feature.0/@children.6">
             <children xsi:type="uvl:Mandatory">
-              <feature name="ShutdownCircuit" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0">
+              <feature name="ShutdownCircuit" isAbstract="true" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0">
                 <children xsi:type="uvl:Mandatory">
                   <feature name="ShutdownButtons" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0/@feature.0/@children.0"/>
                   <feature name="InertiaSwitch" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0/@feature.0/@children.0"/>
@@ -451,6 +451,7 @@
                       <feature name="BSPDTractionPowerSensing" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0/@feature.0/@children.0/@feature.2/@children.0"/>
                     </children>
                   </feature>
+                  <feature name="BOTSSwitch" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0/@feature.0/@children.0"/>
                 </children>
                 <children xsi:type="uvl:Optional">
                   <feature name="SDCHydrogen" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0/@feature.0/@children.1"/>
@@ -458,7 +459,7 @@
                   <feature name="SDCTractionSystem" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0/@feature.0/@children.1"/>
                 </children>
               </feature>
-              <feature name="Indicators" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0">
+              <feature name="Indicators" isAbstract="true" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0">
                 <children xsi:type="uvl:Mandatory">
                   <feature name="BrakeLight" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0/@feature.1/@children.0"/>
                 </children>
@@ -466,7 +467,7 @@
                   <feature name="SystemStatusLight" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0/@feature.1/@children.1"/>
                 </children>
               </feature>
-              <feature name="LowVoltage" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0">
+              <feature name="LowVoltage" isAbstract="true" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0">
                 <children xsi:type="uvl:Mandatory">
                   <feature name="LVSystem" group="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0/@feature.2/@children.0">
                     <children xsi:type="uvl:Mandatory">
@@ -548,9 +549,9 @@
           </feature>
         </children>
         <children xsi:type="uvl:Mandatory">
-          <feature name="Simulation" group="//@tree/@root/@feature.0/@children.7">
+          <feature name="Simulation" isAbstract="true" group="//@tree/@root/@feature.0/@children.7">
             <children xsi:type="uvl:Mandatory">
-              <feature name="ControlFunctions" group="//@tree/@root/@feature.0/@children.7/@feature.0/@children.0">
+              <feature name="ControlFunctions" isAbstract="true" group="//@tree/@root/@feature.0/@children.7/@feature.0/@children.0">
                 <children xsi:type="uvl:Mandatory">
                   <feature name="PedalPlausibility" group="//@tree/@root/@feature.0/@children.7/@feature.0/@children.0/@feature.0/@children.0">
                     <children xsi:type="uvl:Optional">
@@ -564,7 +565,7 @@
                   </feature>
                 </children>
                 <children xsi:type="uvl:Optional">
-                  <feature name="TractionSystemControl" group="//@tree/@root/@feature.0/@children.7/@feature.0/@children.0/@feature.0/@children.1">
+                  <feature name="TractionSystemControl" isAbstract="true" group="//@tree/@root/@feature.0/@children.7/@feature.0/@children.0/@feature.0/@children.1">
                     <children xsi:type="uvl:Mandatory">
                       <feature name="Regeneration" group="//@tree/@root/@feature.0/@children.7/@feature.0/@children.0/@feature.0/@children.1/@feature.0/@children.0"/>
                       <feature name="PowerLimitation" group="//@tree/@root/@feature.0/@children.7/@feature.0/@children.0/@feature.0/@children.1/@feature.0/@children.0"/>
@@ -578,7 +579,7 @@
               </feature>
             </children>
             <children xsi:type="uvl:Optional">
-              <feature name="AutonomousFunctions" group="//@tree/@root/@feature.0/@children.7/@feature.0/@children.1">
+              <feature name="AutonomousFunctions" isAbstract="true" group="//@tree/@root/@feature.0/@children.7/@feature.0/@children.1">
                 <children xsi:type="uvl:Mandatory">
                   <feature name="AutonomousSteering" group="//@tree/@root/@feature.0/@children.7/@feature.0/@children.1/@feature.0/@children.0"/>
                   <feature name="ASStateMachine" group="//@tree/@root/@feature.0/@children.7/@feature.0/@children.1/@feature.0/@children.0">
@@ -593,9 +594,9 @@
           </feature>
         </children>
         <children xsi:type="uvl:Mandatory">
-          <feature name="Validation" group="//@tree/@root/@feature.0/@children.8">
+          <feature name="Validation" isAbstract="true" group="//@tree/@root/@feature.0/@children.8">
             <children xsi:type="uvl:Mandatory">
-              <feature name="TechnicalInspection" group="//@tree/@root/@feature.0/@children.8/@feature.0/@children.0">
+              <feature name="TechnicalInspection" isAbstract="true" group="//@tree/@root/@feature.0/@children.8/@feature.0/@children.0">
                 <children xsi:type="uvl:Mandatory">
                   <feature name="DriverEgressTest" group="//@tree/@root/@feature.0/@children.8/@feature.0/@children.0/@feature.0/@children.0"/>
                   <feature name="TiltTest" group="//@tree/@root/@feature.0/@children.8/@feature.0/@children.0/@feature.0/@children.0"/>
@@ -609,7 +610,7 @@
               </feature>
             </children>
             <children xsi:type="uvl:Optional">
-              <feature name="DynamicTests" group="//@tree/@root/@feature.0/@children.8/@feature.0/@children.1">
+              <feature name="DynamicTests" isAbstract="true" group="//@tree/@root/@feature.0/@children.8/@feature.0/@children.1">
                 <children xsi:type="uvl:Mandatory">
                   <feature name="EBSBrakingPerformance" group="//@tree/@root/@feature.0/@children.8/@feature.0/@children.1/@feature.0/@children.0"/>
                 </children>
@@ -1540,6 +1541,13 @@
           </connects>
           <connects xsi:type="uvl:Reference" feature="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0/@feature.0/@children.1/@feature.0"/>
         </connects>
+      </formula>
+    </constraint>
+    <constraint name="C114">
+      <formula xsi:type="uvl:BinaryConst">
+        <has xsi:type="uvl:Equivalence"/>
+        <connects xsi:type="uvl:Reference" feature="//@tree/@root/@feature.0/@children.6/@feature.0/@children.0/@feature.0/@children.0/@feature.3"/>
+        <connects xsi:type="uvl:Reference" feature="//@tree/@root/@feature.0/@children.1/@feature.0/@children.0/@feature.2/@children.0/@feature.1"/>
       </formula>
     </constraint>
   </constraints>

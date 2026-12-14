@@ -245,6 +245,8 @@ public class Scenario1Test extends KARaceIngTestBase {
                 .because("Variability Engineer ELEC: only cars with the tank defuelling system need the independent valve supply "
                         + "(ANF-967); mapping it to SDCHydrogen would put it into every hydrogen car, so it becomes a design option "
                         + "of its own in the ELEC feature model.");
+        // 2026-12-13: SDCHydrogen has no group and no feature below it, so the rule asks neither for the group nor for the
+        // parent of the new group
         answer("Optional", "[FCPR] In which kind of group below SDCHydrogen should the new feature ValvePowerSupply")
                 .because("A hydrogen shutdown circuit without the extra supply is still a valid product (cars without defuelling "
                         + "system), so the feature is optional, not mandatory.");
