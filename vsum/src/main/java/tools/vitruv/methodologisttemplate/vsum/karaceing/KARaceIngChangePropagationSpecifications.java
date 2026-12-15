@@ -13,6 +13,42 @@ public final class KARaceIngChangePropagationSpecifications {
     private KARaceIngChangePropagationSpecifications() {
     }
 
+    /** The kinds of consistency preservation rules of the case study (used by the ablation, AblationTest). */
+    public enum RuleKind {
+        /** Feature CPRs: feature model -> domain models (new and removed features) and domain models -> feature model. */
+        FCPR,
+        /** CPRs between the domain models (overlap rules AR1-AR13). */
+        CPR,
+        /** ConfCPRs: feature model -> configurations (feature2config, removed features deprecated or removed). */
+        CONF_CPR,
+        /** Constraint rules: cross-tree constraints of removed features, VitruvOCL invariants generated again (with uvl2uvl). */
+        CONSTRAINT
+    }
+
+    /** The kind of a specification of {@link #all()}, by the name of its reactions (mir.reactions.&lt;name&gt;). */
+    public static RuleKind kindOf(ChangePropagationSpecification specification) {
+        String name = specification.getClass().getPackageName();
+        name = name.substring(name.lastIndexOf('.') + 1);
+        if (name.startsWith("featureCPRsTo") || name.endsWith("ToFeatureModel")) {
+            return RuleKind.FCPR;
+        }
+        if (name.startsWith("overlap")) {
+            return RuleKind.CPR;
+        }
+        if (name.startsWith("configCPRs")) {
+            return RuleKind.CONF_CPR;
+        }
+        if (name.startsWith("uvlToUvl")) {
+            return RuleKind.CONSTRAINT;
+        }
+        throw new IllegalArgumentException("no rule kind for the reactions " + name);
+    }
+
+    /** {@link #all()} without the specifications of the given kind (null: all of them). */
+    public static List<ChangePropagationSpecification> allExcept(RuleKind switchedOff) {
+        return all().stream().filter(s -> switchedOff == null || kindOf(s) != switchedOff).toList();
+    }
+
     /**
      * The complete set used by the scenario tests: Feature CPRs per stakeholder role (combined root +
      * feature reactions), feature removal, solution space to problem space, overlap propagation between the

@@ -64,6 +64,14 @@ public abstract class KARaceIngTestBase {
      */
     public static final String SNAPSHOT_PROPERTY = "karaceing.snapshotDir";
 
+    /**
+     * The kind of rules the VSUM is opened without (ablation, see {@link AblationTest}); null (the default): all rules.
+     * Set before {@link #openInitialState(Path)}.
+     */
+    KARaceIngChangePropagationSpecifications.RuleKind switchedOff;
+    /** Number of changes the test has committed so far ({@link #change}); the ablation compares it with the full run. */
+    int committedChanges;
+
     protected TestUserInteraction userInteraction;
     protected InternalVirtualModel vsum;
     private Path storageFolder;
@@ -76,13 +84,13 @@ public abstract class KARaceIngTestBase {
     /**
      * Opens the initial state: copies the persisted VSUM (models, vsum/models.models, vsum/uuid.uuid,
      * vsum/correspondences.correspondence) into the given folder and creates the VSUM on it with
-     * {@link KARaceIngChangePropagationSpecifications#all()}.
+     * {@link KARaceIngChangePropagationSpecifications#all()} (without the rules of {@link #switchedOff} in the ablation).
      */
     protected void openInitialState(Path storageFolder) {
         this.storageFolder = storageFolder;
         userInteraction = new TestUserInteraction();
         constraintStore = ConstraintStore.create(storageFolder);
-        vsum = InitialStateLoader.load(storageFolder, KARaceIngChangePropagationSpecifications.all(), userInteraction, message -> {
+        vsum = InitialStateLoader.load(storageFolder, KARaceIngChangePropagationSpecifications.allExcept(switchedOff), userInteraction, message -> {
             notifications.add(message);
             notificationsOfPropagation.add(message);
         });
@@ -240,6 +248,7 @@ public abstract class KARaceIngTestBase {
 
     /** Changes models of the given root types in one view; the changes are recorded and propagated on commit. */
     protected void change(Collection<Class<?>> rootTypes, Consumer<CommittableView> modification) {
+        committedChanges++;
         CommittableView view = view(rootTypes).withChangeRecordingTrait();
         modification.accept(view);
         view.commitChanges();
