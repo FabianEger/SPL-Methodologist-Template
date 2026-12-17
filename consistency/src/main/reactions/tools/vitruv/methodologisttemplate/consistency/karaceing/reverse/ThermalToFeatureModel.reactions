@@ -55,7 +55,6 @@ routine proposeFeatureForArtefact(EObject artefact, EObject holder) {
     match{
         require absence of uvl::Feature corresponding to artefact
         val holderFeatures = retrieve many uvl::Feature corresponding to holder
-        val overlapping = retrieve many EObject corresponding to artefact tagged "overlap"
     }
     update{
         val features = KARaceIngUtil.alive(holderFeatures)
@@ -68,23 +67,18 @@ routine proposeFeatureForArtefact(EObject artefact, EObject holder) {
             return
         }
         val containing = features.get(0)
-        val partners = KARaceIngUtil.alive(overlapping)
+        // 2026-12-17 (decision of Marvin): no choice "Features of the overlapping element" here; this rule links only
+        // features of the artefact's own domain, and no overlap partner offered one (it gave a new feature, as "New feature")
         val choices = new java.util.ArrayList<String>
         choices.add("Feature of the containing element")
-        for (p : partners) {
-            choices.add("Features of the overlapping element " + KARaceIngUtil.nameOf(p) + " (" + KARaceIngUtil.domainOf(p) + ")")
-        }
         choices.add("Existing feature")
         choices.add("New feature")
-        val overlapText = if (partners.isEmpty()) "" else " It overlaps with " + KARaceIngUtil.nameList(partners) + "."
-        val choice = userInteractor.singleSelectionDialogBuilder.message("[FCPR] The new " + artefact.eClass().name + " " + KARaceIngUtil.nameOf(artefact) + " in the " + KARaceIngUtil.domainOf(artefact) + " model has no feature." + overlapText + " Every artefact must correspond to a feature: map it to " + containing.name + " (the feature of its containing element " + KARaceIngUtil.nameOf(holder) + "), to the features of an overlapping element, to another existing feature, or to a new feature below " + containing.name + "?").
+        val choice = userInteractor.singleSelectionDialogBuilder.message("[FCPR] The new " + artefact.eClass().name + " " + KARaceIngUtil.nameOf(artefact) + " in the " + KARaceIngUtil.domainOf(artefact) + " model has no feature. Every artefact must correspond to a feature: map it to " + containing.name + " (the feature of its containing element " + KARaceIngUtil.nameOf(holder) + "), to another existing feature, or to a new feature below " + containing.name + "?").
                         choices(choices).windowModality(WindowModality.MODAL).startInteraction
         if (choice == 0) {
             System.out.println("Mapping " + KARaceIngUtil.nameOf(artefact) + " to the feature of its containing element " + containing.name)
             linkArtefactToFeature(containing, artefact)
-        } else if (choice <= partners.size()) {
-            mapArtefactToFeaturesOf(artefact, partners.get(choice - 1), containing)
-        } else if (choice == partners.size() + 1) {
+        } else if (choice == 1) {
             mapArtefactToExistingFeature(artefact, containing)
         } else {
             addNewFeatureForArtefact(artefact, containing)
@@ -93,7 +87,7 @@ routine proposeFeatureForArtefact(EObject artefact, EObject holder) {
 }
 
 
-// The new feature of an artefact (answer "New feature", or an overlapping element without a feature in this domain):
+// The new feature of an artefact (answer "New feature"):
 routine addNewFeatureForArtefact(EObject artefact, uvl::Feature containing) {
     update{
         // 2026-12-13 (decision of Fabian): the new feature goes into an existing group or into a new group below a
@@ -126,27 +120,6 @@ routine addNewFeatureForArtefact(EObject artefact, uvl::Feature containing) {
             case 2: createAlternativeFeatureForArtefact(artefact, parent)
             case 3: createOrFeatureForArtefact(artefact, parent)
             default: createOptionalFeatureForArtefact(artefact, parent)
-        }
-    }
-}
-
-
-routine mapArtefactToFeaturesOf(EObject artefact, EObject overlappingElement, uvl::Feature fallback) {
-    match{
-        val partnerFeatures = retrieve many uvl::Feature corresponding to overlappingElement
-    }
-    update{
-        // 2026-12-14 (decision of Fabian): an artefact realises only features of its own domain; the features of the
-        // overlapping element in this domain, or a new feature if it has none here
-        val features = KARaceIngUtil.ofDomain(KARaceIngUtil.alive(partnerFeatures), fallback)
-        if (features.isEmpty()) {
-            System.out.println(KARaceIngUtil.nameOf(overlappingElement) + " has no feature in this domain; a new feature for " + KARaceIngUtil.nameOf(artefact))
-            addNewFeatureForArtefact(artefact, fallback)
-            return
-        }
-        for (f : features) {
-            System.out.println("Mapping " + KARaceIngUtil.nameOf(artefact) + " to " + f.name + " (feature of the overlapping " + KARaceIngUtil.nameOf(overlappingElement) + ")")
-            linkArtefactToFeature(f, artefact)
         }
     }
 }
@@ -277,7 +250,7 @@ routine handleRemovedArtefact(EObject artefact) {
         val features = retrieve many uvl::Feature corresponding to artefact
     }
     update{
-        for (feature : features) {
+        for (feature : KARaceIngUtil.inStableOrder(features)) {
             removeCorrespondenceBetween(artefact, feature)
             if (KARaceIngUtil.isAlive(feature)) {
                 checkFeatureStillRealised(feature)

@@ -464,8 +464,8 @@ public class ReportScenarioTest extends KARaceIngTestBase {
         // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
         answerAlways("Features of the overlapping element IntegratedBrakeControlUnit (ELEC)", "[FCPR] The new Item ELEC-IntegratedBrakeControlUnit in the KA-RaceIng BOM model has no feature.").derived()
                 .because("Derived from the correspondences: ELEC-IntegratedBrakeControlUnit is the counterpart of IntegratedBrakeControlUnit (ELEC), whose features it realises.");
-        answerAlways("Features of the overlapping element IntegratedBrakeControlUnit (ELEC)", "[FCPR] The new Block IntegratedBrakeControlUnit in the SIM model has no feature.").derived()
-                .because("Derived from the correspondences: IntegratedBrakeControlUnit is the counterpart of IntegratedBrakeControlUnit (ELEC), whose features it realises.");
+        answerAlways("New feature", "[FCPR] The new Block IntegratedBrakeControlUnit in the SIM model has no feature.").derived()
+                .because("Derived from the correspondences: IntegratedBrakeControlUnit mirrors IntegratedBrakeControlUnit (ELEC), whose features belong to another domain, so the SIM block gets a new SIM feature (2026-12-17: the rule no longer offers the features of the overlapping element, which led to the same new feature).");
         answerAlways("Mandatory", "[FCPR] In which kind of group below VehicleDynamicsControl should the new feature IntegratedBrakeControlUnit be added?").derived()
                 .because("Derived from the feature model: IntegratedBrakeControlUnit mirrors an element whose feature is mandatory, so the new feature is mandatory too.");
         answerRemainingDialogsWithDefaults();
@@ -566,8 +566,8 @@ public class ReportScenarioTest extends KARaceIngTestBase {
         answer("Optional", "[FCPR] In which kind of group below Wheels should the new feature IntermediateTyres")
                 .because("Slick and rain tyres stay the standard; a car without intermediates is still valid.");
         // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
-        answerAlways("Features of the overlapping element IntermediateTyres (KIN)", "[FCPR] The new Block IntermediateTyres in the SIM model has no feature.").derived()
-                .because("Derived from the correspondences: IntermediateTyres is the counterpart of IntermediateTyres (KIN), whose features it realises.");
+        answerAlways("New feature", "[FCPR] The new Block IntermediateTyres in the SIM model has no feature.").derived()
+                .because("Derived from the correspondences: IntermediateTyres mirrors IntermediateTyres (KIN), whose features belong to another domain, so the SIM block gets a new SIM feature (2026-12-17: the rule no longer offers the features of the overlapping element, which led to the same new feature).");
         answerAlways("Optional", "[FCPR] In which kind of group below VehicleDynamicsControl should the new feature IntermediateTyres be added?").derived()
                 .because("Derived from the feature model: IntermediateTyres mirrors an element whose feature is optional, so the new feature is optional too.");
         answerRemainingDialogsWithDefaults();
@@ -605,8 +605,8 @@ public class ReportScenarioTest extends KARaceIngTestBase {
                 .because("Derived from the mapping: BOTSTravelSensor is part of BrakeSensors, which realises Sensors; the requirement introduces no feature of its own for it.");
         answerAlways("Features of the overlapping element BOTSTravelSensor (ELEC)", "[FCPR] The new Item ELEC-BOTSTravelSensor in the KA-RaceIng BOM model has no feature.").derived()
                 .because("Derived from the correspondences: ELEC-BOTSTravelSensor is the counterpart of BOTSTravelSensor (ELEC), whose features it realises.");
-        answerAlways("Features of the overlapping element BOTSTravelSensor (ELEC)", "[FCPR] The new Block BOTSTravelSensor in the SIM model has no feature.").derived()
-                .because("Derived from the correspondences: BOTSTravelSensor is the counterpart of BOTSTravelSensor (ELEC), whose features it realises.");
+        answerAlways("New feature", "[FCPR] The new Block BOTSTravelSensor in the SIM model has no feature.").derived()
+                .because("Derived from the correspondences: BOTSTravelSensor mirrors BOTSTravelSensor (ELEC), whose features belong to another domain, so the SIM block gets a new SIM feature (2026-12-17: the rule no longer offers the features of the overlapping element, which led to the same new feature).");
         answerAlways("Mandatory", "[FCPR] In which kind of group below VehicleDynamicsControl should the new feature BOTSTravelSensor be added?").derived()
                 .because("Derived from the feature model: BOTSTravelSensor mirrors an element whose feature is mandatory, so the new feature is mandatory too.");
         answerRemainingDialogsWithDefaults();

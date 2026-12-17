@@ -113,8 +113,8 @@ public class Scenario3Test extends KARaceIngTestBase {
         answer("Optional", "[FCPR] In which kind of group below HighVoltage should the new feature XPulseInverter")
                 .because("The old inverter stays a valid choice for existing cars, so the new inverter is optional.");
         // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
-        answerAlways("Features of the overlapping element XPulseInverter (ELEC)", "[FCPR] The new Block XPulseInverter in the SIM model has no feature.").derived()
-                .because("Derived from the correspondences: XPulseInverter is the counterpart of XPulseInverter (ELEC), whose features it realises.");
+        answerAlways("New feature", "[FCPR] The new Block XPulseInverter in the SIM model has no feature.").derived()
+                .because("Derived from the correspondences: XPulseInverter mirrors XPulseInverter (ELEC), whose features belong to another domain, so the SIM block gets a new SIM feature (2026-12-17: the rule no longer offers the features of the overlapping element, which led to the same new feature).");
         answerAlways("Optional", "[FCPR] In which kind of group below TractionSystemControl should the new feature XPulseInverter be added?").derived()
                 .because("Derived from the feature model: XPulseInverter mirrors an element whose feature is optional, so the new feature is optional too.");
         answerAlways("Features of the overlapping element XPulseInverter (ELEC)", "[FCPR] The new Item ELEC-XPulseInverter in the KA-RaceIng BOM model has no feature.").derived()
@@ -370,8 +370,8 @@ public class Scenario3Test extends KARaceIngTestBase {
         // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
         answerAlways("Feature of the containing element", "[FCPR] The new Device MergedComputeUnit in the ELEC model has no feature.").derived()
                 .because("Derived from the mapping: MergedComputeUnit is part of AutonomousSystemElectrics, which realises AutonomousSystemElectrics; the requirement introduces no feature of its own for it.");
-        answerAlways("Features of the overlapping element MergedComputeUnit (ELEC)", "[FCPR] The new Block MergedComputeUnit in the SIM model has no feature.").derived()
-                .because("Derived from the correspondences: MergedComputeUnit is the counterpart of MergedComputeUnit (ELEC), whose features it realises.");
+        answerAlways("New feature", "[FCPR] The new Block MergedComputeUnit in the SIM model has no feature.").derived()
+                .because("Derived from the correspondences: MergedComputeUnit mirrors MergedComputeUnit (ELEC), whose features belong to another domain, so the SIM block gets a new SIM feature (2026-12-17: the rule no longer offers the features of the overlapping element, which led to the same new feature).");
         answerAlways("Optional", "[FCPR] In which kind of group below StatusIndication should the new feature MergedComputeUnit be added?").derived()
                 .because("Derived from the feature model: MergedComputeUnit mirrors an element whose feature is optional, so the new feature is optional too.");
         answerAlways("New group", "[FCPR] Should the new feature MergedComputeUnit be added in a new group below ASStateMachine or one of its features, or to an existing group?").derived()

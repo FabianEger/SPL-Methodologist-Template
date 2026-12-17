@@ -96,7 +96,8 @@ public final class InitialStateLoader {
         InternalVirtualModel vsum = tools.vitruv.methodologisttemplate.vsum.VsumBuilding.build(new VirtualModelBuilder()
                 .withStorageFolder(storageFolder)
                 .withUserInteractorForResultProvider(new NotificationRecordingResultProvider(new TestUserInteraction.ResultProvider(userInteraction), notifications))
-                .withChangePropagationSpecifications(specifications)
+                // 2026-12-17: the specifications run in the order of the list in every run (StableOrderSpecification)
+                .withChangePropagationSpecifications(StableOrderSpecification.inOrder(specifications))
                 );
         vsum.setChangePropagationMode(ChangePropagationMode.TRANSITIVE_CYCLIC);
         System.out.println("Initial state loaded: " + vsum.getViewSourceModels().size() + " models from " + storageFolder);

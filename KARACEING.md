@@ -209,6 +209,28 @@ regenerated `feature_constraints.ocl`). The requirements of the DES feature also
 requirement traces are unchanged. Tests: R6 and R9 map to `BOTSSwitch`; default answer `Optional` for the kind of
 group of a counterpart's new feature.
 
+**No `Features of the overlapping element` outside the BOM and the brake specification (decision of Marvin,
+2026-12-17).** The reverse FCPRs of CAD, ELEC, SIM, THERMO, VAL and the requirements no longer offer this choice; their
+dialog has `Feature of the containing element` (0), `Existing feature` (1), `New feature` (2), and the routine
+`mapArtefactToFeaturesOf` and `KARaceIngUtil.ofDomain`/`sameDomain` are gone. In the engineering rules the choice linked
+only own-domain features of the partner, and in the scenarios the partner never had one, so it led to the same new
+feature as `New feature` (6 SIM dialogs, answered `New feature` now). The requirements never had an overlap partner (no
+rule creates an `overlap` correspondence for a requirement). The BOM and the brake specification keep the choice (they
+link all features of the partner, see above). `karaceing-generator/rxgen.py` still emits the older reverse rules (it
+predates the decisions of 2026-12-13 and 2026-12-14 as well), so it must not be rerun over the hand-edited rules.
+
+**Same order in every run (2026-12-17).** Two capture runs before this change differed in 13 of 46 tests (count from the
+task, not re-checked here). The cause: two collections of
+Vitruvius 4.0.0 are hash sets over identity hash codes: `VirtualModelBuilder` keeps the change propagation
+specifications in a `HashSet`, and "retrieve many" collects the corresponding elements in a `HashSet`. Both changed the
+order of the rules, of the choices and of the dialogs from run to run. Now `InitialStateLoader` wraps every
+specification in `StableOrderSpecification` (hash code = position in `KARaceIngChangePropagationSpecifications`), so
+the rules react in list order; `KARaceIngUtil.alive` returns its elements sorted by model file and URI fragment, and the
+reverse FCPRs loop over the features of a removed artefact in that order (`KARaceIngUtil.inStableOrder`). The overlap
+rules still loop over some "retrieve many" results directly (left unchanged). The answers belong to the test cases:
+`answerRemainingDialogsWithDefaults()` only catches dialogs a test does not script, lists them in `unscripted.json`
+of the snapshot and on the console (`[unscripted dialog]`), and fails the test with `-Dkaraceing.strictAnswers=true`.
+
 **New feature into an existing group (decision of Fabian, 2026-12-13).** In every reverse FCPR (`reverse/*ToFeatureModel`),
 the answer `New feature` is followed by a question `New group` / `Existing group` (only if there is a group to offer).
 `Existing group` lists every group in the subtree below the feature of the containing element, at any depth; groups

@@ -205,6 +205,8 @@ public abstract class KARaceIngTestBase {
                 try {
                     Files.writeString(target.resolve("propagation.json"), "[" + String.join(",\n", propagationLog) + "]");
                     Files.writeString(target.resolve("decisions.json"), "[" + String.join(",\n", decisions) + "]");
+                    Files.writeString(target.resolve("unscripted.json"), "[" + new java.util.LinkedHashSet<>(unscriptedDialogs).stream()
+                            .map(ConstraintStore::json).collect(Collectors.joining(",\n")) + "]");
                     if (lastConfigurationCheck != null) {
                         Files.writeString(target.resolve("ocl.json"), lastConfigurationCheck.toJson());
                     }
@@ -507,15 +509,43 @@ public abstract class KARaceIngTestBase {
     /** The rationales of the scripted answers (JSON objects), in the order they were scripted. */
     private final List<String> decisions = new ArrayList<>();
 
+    /**
+     * 2026-12-17: the answers belong to the test cases, as in the x-PPU (where they follow from the published models, not
+     * from the state of the V-SUM when the dialog comes up). The handlers of {@link #answerRemainingDialogsWithDefaults()}
+     * only catch what a test does not script: every dialog they answer is listed here (snapshot: unscripted.json, and on
+     * the console); with -D{@value #STRICT_PROPERTY}=true such a dialog fails the test.
+     */
+    public static final String STRICT_PROPERTY = "karaceing.strictAnswers";
+    private final List<String> unscriptedDialogs = new ArrayList<>();
+    /** true while answerRemainingDialogsWithDefaults registers its handlers. */
+    private boolean registeringFallback;
+
+    /** The condition of a handler: the message contains all fragments; for a fallback handler the dialog is recorded. */
+    private boolean matches(String message, boolean fallback, String... fragments) {
+        if (!containsAll(message, fragments)) {
+            return false;
+        }
+        if (fallback) {
+            unscriptedDialogs.add(message);
+            System.out.println("[unscripted dialog] " + message);
+            if (Boolean.getBoolean(STRICT_PROPERTY)) {
+                throw new AssertionError("no answer in the test case for the dialog: " + message);
+            }
+        }
+        return true;
+    }
+
     /** Answers the next dialog whose message contains all given fragments with the given choice. */
     protected Decision answer(String choice, String... messageFragments) {
-        userInteraction.onMultipleChoiceSingleSelection(d -> containsAll(d.getMessage(), messageFragments)).respondWith(choice);
+        final boolean fallback = registeringFallback;
+        userInteraction.onMultipleChoiceSingleSelection(d -> matches(d.getMessage(), fallback, messageFragments)).respondWith(choice);
         return new Decision().rule(choice, false, messageFragments);
     }
 
     /** Answers every dialog whose message contains all given fragments with the given choice. */
     protected Decision answerAlways(String choice, String... messageFragments) {
-        userInteraction.onMultipleChoiceSingleSelection(d -> containsAll(d.getMessage(), messageFragments)).always().respondWith(choice);
+        final boolean fallback = registeringFallback;
+        userInteraction.onMultipleChoiceSingleSelection(d -> matches(d.getMessage(), fallback, messageFragments)).always().respondWith(choice);
         return new Decision().rule(choice, false, messageFragments);
     }
 
@@ -537,14 +567,16 @@ public abstract class KARaceIngTestBase {
 
     /** Answers every matching dialog with its first choice; the label names that choice for the rationale. */
     protected Decision answerAlwaysFirst(String label, String... messageFragments) {
-        userInteraction.onMultipleChoiceSingleSelection(d -> containsAll(d.getMessage(), messageFragments)).always()
+        final boolean fallback = registeringFallback;
+        userInteraction.onMultipleChoiceSingleSelection(d -> matches(d.getMessage(), fallback, messageFragments)).always()
                 .respondWithChoiceAt(0);
         return new Decision().rule(label, false, messageFragments);
     }
 
     /** Answers all matching dialogs with the first choice that starts with the given prefix. */
     protected Decision answerAlwaysStartingWith(String choicePrefix, String... messageFragments) {
-        userInteraction.onMultipleChoiceSingleSelection(d -> containsAll(d.getMessage(), messageFragments)).always()
+        final boolean fallback = registeringFallback;
+        userInteraction.onMultipleChoiceSingleSelection(d -> matches(d.getMessage(), fallback, messageFragments)).always()
                 .respondWithChoiceMatching(choice -> choice.startsWith(choicePrefix));
         return new Decision().rule(choicePrefix, true, messageFragments);
     }
@@ -558,12 +590,21 @@ public abstract class KARaceIngTestBase {
      * The method keeps its old name, so the tests need no change.
      */
     protected void answerRemainingDialogsWithDefaults() {
-        // 1 a 1:1 counterpart realises the same variability as its partner
+        registeringFallback = true;
+        try {
+            registerFallbackAnswers();
+        } finally {
+            registeringFallback = false;
+        }
+    }
+
+    private void registerFallbackAnswers() {
+        // 1 a 1:1 counterpart realises the same variability as its partner (since 2026-12-17 only the BOM and the brake
+        // specification offer the features of an overlapping element)
         basis("derived", answerDerived(this::overlapOrContaining, "[FCPR] The new", "It overlaps with"))
-                .because("Derived from the correspondences: a counterpart (BOM item, mirrored block) gets the features of an "
-                        + "overlapping element that has features (in a domain without such a feature: a new feature); if no "
-                        + "overlapping element has a feature yet, e.g. only the part's own new BOM item, the new element belongs "
-                        + "to the variability of its container and gets the feature of the containing element.");
+                .because("Derived from the correspondences: a counterpart (BOM item, brake component) gets the features of "
+                        + "an overlapping element that has features; if no overlapping element has a feature yet, the new "
+                        + "element belongs to the variability of its container and gets the feature of the containing element.");
         // 2 a new part of an existing artefact: the features that realise its container
         basis("derived", answerAlways("Feature of the containing element", "[FCPR] The new"))
                 .because("Derived from the mapping: the new element is part of an artefact that realises this feature, and the "
@@ -614,8 +655,9 @@ public abstract class KARaceIngTestBase {
 
     /** Answers every matching dialog with the choice that starts with what the chooser derives from the message. */
     private Decision answerDerived(java.util.function.Function<String, String> chooser, String... messageFragments) {
+        final boolean fallback = registeringFallback;
         userInteraction.onMultipleChoiceSingleSelection(d -> {
-            if (containsAll(d.getMessage(), messageFragments)) {
+            if (matches(d.getMessage(), fallback, messageFragments)) {
                 askedMessage = d.getMessage();
                 return true;
             }
@@ -658,7 +700,8 @@ public abstract class KARaceIngTestBase {
         if (artefact == null) {
             throw new AssertionError("no rule for the dialog (no element " + m.group(2) + " in " + m.group(3) + "): " + message);
         }
-        for (EObject partner : correspondences().getCorrespondingEObjects(artefact, null)) {
+        // in a fixed order (the correspondences come from a HashSet), 2026-12-17
+        for (EObject partner : KARaceIngUtil.alive(correspondences().getCorrespondingEObjects(artefact, null))) {
             if (partner instanceof Feature || partner.eResource() == null || partner.eResource().getContents().isEmpty()) {
                 continue;
             }

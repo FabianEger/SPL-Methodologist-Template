@@ -263,7 +263,7 @@ routine handleRemovedArtefact(EObject artefact) {
         val features = retrieve many uvl::Feature corresponding to artefact
     }
     update{
-        for (feature : features) {
+        for (feature : KARaceIngUtil.inStableOrder(features)) {
             removeCorrespondenceBetween(artefact, feature)
             if (KARaceIngUtil.isAlive(feature)) {
                 checkFeatureStillRealised(feature)

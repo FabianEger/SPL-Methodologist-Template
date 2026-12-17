@@ -82,7 +82,12 @@ public final class KARaceIngUtil {
         return object != null && object.eResource() != null;
     }
 
-    /** The elements that are still contained in a model (the result of "retrieve many" is an Iterable). */
+    /**
+     * The elements that are still contained in a model (the result of "retrieve many" is an Iterable), in a fixed order:
+     * by model file, then by URI fragment. 2026-12-17: Vitruvius collects the corresponding elements of
+     * "retrieve many" in a {@code HashSet} of EObjects (identity hash codes), so their order, and with it the first
+     * feature of a container, the order of the choices and the order of the dialogs, changed from run to run.
+     */
     public static <T extends EObject> List<T> alive(Iterable<T> objects) {
         List<T> result = new ArrayList<>();
         if (objects != null) {
@@ -92,7 +97,32 @@ public final class KARaceIngUtil {
                 }
             }
         }
+        result.sort(java.util.Comparator.comparing(KARaceIngUtil::stableKey));
         return result;
+    }
+
+    /**
+     * The given elements in the order of {@link #alive}, without leaving out the detached ones (they come last, in the
+     * order given). For loops over a "retrieve many" result whose order decides the order of the dialogs (2026-12-17).
+     */
+    public static <T extends EObject> List<T> inStableOrder(Iterable<T> objects) {
+        List<T> result = new ArrayList<>();
+        if (objects != null) {
+            for (T object : objects) {
+                result.add(object);
+            }
+        }
+        result.sort(java.util.Comparator.comparing(KARaceIngUtil::stableKey));
+        return result;
+    }
+
+    /** Model file and URI fragment of a contained element: the same in every run for the same model content. */
+    private static String stableKey(EObject object) {
+        org.eclipse.emf.ecore.resource.Resource resource = object == null ? null : object.eResource();
+        if (resource == null) {
+            return "\uffff";
+        }
+        return resource.getURI().lastSegment() + "#" + resource.getURIFragment(object);
     }
 
     // ------------------------------------------------------------------ feature model
@@ -138,20 +168,6 @@ public final class KARaceIngUtil {
     public static List<Feature> featuresOfDomain(Feature anyFeatureOfDomain) {
         Feature domainRoot = domainRootOf(anyFeatureOfDomain);
         return domainRoot == null ? List.of(anyFeatureOfDomain) : featureAndDescendants(domainRoot);
-    }
-
-    /** true if both features belong to the same domain (the subtree of the same domain root feature). */
-    public static boolean sameDomain(Feature feature, Feature anyFeatureOfDomain) {
-        Feature root = domainRootOf(anyFeatureOfDomain);
-        return root != null && root == domainRootOf(feature);
-    }
-
-    /**
-     * The features that belong to the domain of the given feature (2026-12-14, decision of Fabian): an FCPR maps an
-     * artefact only to features of its own domain.
-     */
-    public static List<Feature> ofDomain(List<Feature> features, Feature anyFeatureOfDomain) {
-        return features.stream().filter(f -> sameDomain(f, anyFeatureOfDomain)).collect(Collectors.toList());
     }
 
     /**
