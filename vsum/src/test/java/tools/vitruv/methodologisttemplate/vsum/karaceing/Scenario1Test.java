@@ -94,6 +94,9 @@ public class Scenario1Test extends KARaceIngTestBase {
         answerNewElementForFeature("TankLiftingDevice", "Assembly")
                 .because("The lifting device is new hardware that the DES CAD model does not contain yet; an assembly below the H2 "
                         + "tank takes its parts.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Features of the overlapping element TankLiftingDevice (DES)", "[FCPR] The new Item DES-TankLiftingDevice in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-TankLiftingDevice is the counterpart of TankLiftingDevice (DES), whose features it realises.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "HydrogenTank", "Mandatory", "TankLiftingDevice"));
@@ -144,6 +147,11 @@ public class Scenario1Test extends KARaceIngTestBase {
         answerNewElementForFeature("HydrogenGrounding", "Circuit")
                 .because("The grounding of the tank is wired as a circuit of its own in the H2 shutdown circuit (ANF-1013); no "
                         + "existing circuit realises it.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Feature of the containing element", "[FCPR] The new Box HydrogenGroundingLug in the DES model has no feature.").derived()
+                .because("Derived from the mapping: HydrogenGroundingLug is part of HydrogenTank, which realises HydrogenTank; the requirement introduces no feature of its own for it.");
+        answerAlways("Features of the overlapping element HydrogenGroundingLug (DES)", "[FCPR] The new Item DES-HydrogenGroundingLug in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-HydrogenGroundingLug is the counterpart of HydrogenGroundingLug (DES), whose features it realises.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "SDCHydrogen", "Optional", "HydrogenGrounding"));
@@ -182,6 +190,25 @@ public class Scenario1Test extends KARaceIngTestBase {
     public void scenario12B() {
         answerNewElementForFeature("H2DebrisShield", "Assembly")
                 .because("The debris shield is a new part with its own mounting points: an assembly of the H2 storage system.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Features of the overlapping element H2DebrisShield (DES)", "[FCPR] The new Item DES-H2DebrisShield in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-H2DebrisShield is the counterpart of H2DebrisShield (DES), whose features it realises.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Box MountingPoint1 in the DES model has no feature.").derived()
+                .because("Derived from the mapping: MountingPoint1 is part of H2DebrisShield, which realises H2DebrisShield; the requirement introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Box MountingPoint2 in the DES model has no feature.").derived()
+                .because("Derived from the mapping: MountingPoint2 is part of H2DebrisShield, which realises H2DebrisShield; the requirement introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Box MountingPoint3 in the DES model has no feature.").derived()
+                .because("Derived from the mapping: MountingPoint3 is part of H2DebrisShield, which realises H2DebrisShield; the requirement introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Box MountingPoint4 in the DES model has no feature.").derived()
+                .because("Derived from the mapping: MountingPoint4 is part of H2DebrisShield, which realises H2DebrisShield; the requirement introduces no feature of its own for it.");
+        answerAlways("Features of the overlapping element MountingPoint1 (DES)", "[FCPR] The new Item DES-MountingPoint1 in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-MountingPoint1 is the counterpart of MountingPoint1 (DES), whose features it realises.");
+        answerAlways("Features of the overlapping element MountingPoint2 (DES)", "[FCPR] The new Item DES-MountingPoint2 in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-MountingPoint2 is the counterpart of MountingPoint2 (DES), whose features it realises.");
+        answerAlways("Features of the overlapping element MountingPoint3 (DES)", "[FCPR] The new Item DES-MountingPoint3 in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-MountingPoint3 is the counterpart of MountingPoint3 (DES), whose features it realises.");
+        answerAlways("Features of the overlapping element MountingPoint4 (DES)", "[FCPR] The new Item DES-MountingPoint4 in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-MountingPoint4 is the counterpart of MountingPoint4 (DES), whose features it realises.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "HydrogenStorageSystem", "Optional", "H2DebrisShield"));
@@ -250,6 +277,17 @@ public class Scenario1Test extends KARaceIngTestBase {
         answer("Optional", "[FCPR] In which kind of group below SDCHydrogen should the new feature ValvePowerSupply")
                 .because("A hydrogen shutdown circuit without the extra supply is still a valid product (cars without defuelling "
                         + "system), so the feature is optional, not mandatory.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Features of the overlapping element TankDefuellingSystem (DES)", "[FCPR] The new Item DES-TankDefuellingSystem in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-TankDefuellingSystem is the counterpart of TankDefuellingSystem (DES), whose features it realises.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Box ManualValve in the DES model has no feature.").derived()
+                .because("Derived from the mapping: ManualValve is part of TankDefuellingSystem, which realises TankDefuellingSystem; the requirement introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Box MaximatorPort in the DES model has no feature.").derived()
+                .because("Derived from the mapping: MaximatorPort is part of TankDefuellingSystem, which realises TankDefuellingSystem; the requirement introduces no feature of its own for it.");
+        answerAlways("Features of the overlapping element ManualValve (DES)", "[FCPR] The new Item DES-ManualValve in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-ManualValve is the counterpart of ManualValve (DES), whose features it realises.");
+        answerAlways("Features of the overlapping element MaximatorPort (DES)", "[FCPR] The new Item DES-MaximatorPort in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-MaximatorPort is the counterpart of MaximatorPort (DES), whose features it realises.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "HydrogenStorageSystem", "Optional", "TankDefuellingSystem"));
@@ -296,6 +334,9 @@ public class Scenario1Test extends KARaceIngTestBase {
                         + "(ZIE-030); a new feature would duplicate it, so the assembly is traced to the existing feature.");
         answer("SidePodMounting", "[FCPR] To which existing feature should SidePodTankAssembly")
                 .because("des.SidePodMounting is the DES feature that describes exactly this tank position.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Features of the overlapping element SidePodTankAssembly (DES)", "[FCPR] The new Item DES-SidePodTankAssembly in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-SidePodTankAssembly is the counterpart of SidePodTankAssembly (DES), whose features it realises.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "PrimaryStructure", "Optional", "StructuralSidePod"));
@@ -329,6 +370,9 @@ public class Scenario1Test extends KARaceIngTestBase {
                 .because("Variability Engineer DES: the feed-throughs and clips of the routing are designed into the storage "
                         + "compartment of every hydrogen car; whether a car has dedicated vent lines is decided in THERMO, so DES "
                         + "needs no feature of its own and the routing is traced to des.HydrogenStorageSystem.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Features of the overlapping element VentLineRouting (DES)", "[FCPR] The new Item DES-VentLineRouting in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-VentLineRouting is the counterpart of VentLineRouting (DES), whose features it realises.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "HydrogenVentilation", "Optional", "H2VentLines"));
@@ -367,6 +411,11 @@ public class Scenario1Test extends KARaceIngTestBase {
         answerNewElementForFeature("SecondTankValveRelay", "Device")
                 .because("Electrical Engineer: the valve of the second tank is switched by a relay of its own in the hydrogen "
                         + "shutdown circuit.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Features of the overlapping element SingleTank (DES)", "[FCPR] The new Item DES-SingleTank in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-SingleTank is the counterpart of SingleTank (DES), whose features it realises.");
+        answerAlways("Features of the overlapping element TwoTanks (DES)", "[FCPR] The new Item DES-TwoTanks in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-TwoTanks is the counterpart of TwoTanks (DES), whose features it realises.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> addFeatures(model, "HydrogenTank", "Alternative", "SingleTank", "TwoTanks"));

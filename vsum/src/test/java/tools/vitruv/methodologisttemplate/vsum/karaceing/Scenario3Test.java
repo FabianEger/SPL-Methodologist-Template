@@ -112,6 +112,13 @@ public class Scenario3Test extends KARaceIngTestBase {
                         + "parts such as the accumulator.");
         answer("Optional", "[FCPR] In which kind of group below HighVoltage should the new feature XPulseInverter")
                 .because("The old inverter stays a valid choice for existing cars, so the new inverter is optional.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Features of the overlapping element XPulseInverter (ELEC)", "[FCPR] The new Block XPulseInverter in the SIM model has no feature.").derived()
+                .because("Derived from the correspondences: XPulseInverter is the counterpart of XPulseInverter (ELEC), whose features it realises.");
+        answerAlways("Optional", "[FCPR] In which kind of group below TractionSystemControl should the new feature XPulseInverter be added?").derived()
+                .because("Derived from the feature model: XPulseInverter mirrors an element whose feature is optional, so the new feature is optional too.");
+        answerAlways("Features of the overlapping element XPulseInverter (ELEC)", "[FCPR] The new Item ELEC-XPulseInverter in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: ELEC-XPulseInverter is the counterpart of XPulseInverter (ELEC), whose features it realises.");
         answerRemainingDialogsWithDefaults();
 
         addDevice("HighVoltage", "XPulseInverter", DeviceKind.INVERTER);
@@ -188,6 +195,9 @@ public class Scenario3Test extends KARaceIngTestBase {
                         + "hydrogen car (no option), so it is traced to the existing feature instead of the BOM-derived one.");
         answer("PressureRegulator", "[FCPR] To which existing feature should AnalogManometer")
                 .because("The manometer reads the pressure behind des.PressureRegulator.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Features of the overlapping element AnalogManometer (DES)", "[FCPR] The new Item DES-AnalogManometer in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-AnalogManometer is the counterpart of AnalogManometer (DES), whose features it realises.");
         answerRemainingDialogsWithDefaults();
 
         addToCad("DES", "HydrogenTank", box("AnalogManometer"));
@@ -213,6 +223,9 @@ public class Scenario3Test extends KARaceIngTestBase {
                         + "is part of the BMS, not an option.");
         answer("BatteryManagementSystem", "[FCPR] To which existing feature should CellDataCANInterface")
                 .because("The interface is a port of elec.BatteryManagementSystem.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Feature of the containing element", "[FCPR] The new SubSystem RealTimeCellModel in the SIM model has no feature.").derived()
+                .because("Derived from the mapping: RealTimeCellModel is part of TractionSystemControl, which realises TractionSystemControl; the requirement introduces no feature of its own for it.");
         answerRemainingDialogsWithDefaults();
 
         addSimulinkElement("TractionSystemControl", "RealTimeCellModel", true);
@@ -241,6 +254,9 @@ public class Scenario3Test extends KARaceIngTestBase {
                         + "new choice; a new feature would let configurations select it without the side pod.");
         answer("SidePodMounting", "[FCPR] To which existing feature should LoweredTankPosition")
                 .because("The lowered tank only exists in the side pod: des.SidePodMounting.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Features of the overlapping element LoweredTankPosition (DES)", "[FCPR] The new Item DES-LoweredTankPosition in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-LoweredTankPosition is the counterpart of LoweredTankPosition (DES), whose features it realises.");
         answerRemainingDialogsWithDefaults();
 
         Sketch setup = CadFactory.eINSTANCE.createSketch();
@@ -351,6 +367,19 @@ public class Scenario3Test extends KARaceIngTestBase {
                 .because("No existing SIM element describes the deployment on separate CarPC and MCU.");
         answer(NEW, "map the new feature MergedComputeUnit to an existing element")
                 .because("No existing SIM element describes the deployment on the merged unit.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Feature of the containing element", "[FCPR] The new Device MergedComputeUnit in the ELEC model has no feature.").derived()
+                .because("Derived from the mapping: MergedComputeUnit is part of AutonomousSystemElectrics, which realises AutonomousSystemElectrics; the requirement introduces no feature of its own for it.");
+        answerAlways("Features of the overlapping element MergedComputeUnit (ELEC)", "[FCPR] The new Block MergedComputeUnit in the SIM model has no feature.").derived()
+                .because("Derived from the correspondences: MergedComputeUnit is the counterpart of MergedComputeUnit (ELEC), whose features it realises.");
+        answerAlways("Optional", "[FCPR] In which kind of group below StatusIndication should the new feature MergedComputeUnit be added?").derived()
+                .because("Derived from the feature model: MergedComputeUnit mirrors an element whose feature is optional, so the new feature is optional too.");
+        answerAlways("New group", "[FCPR] Should the new feature MergedComputeUnit be added in a new group below ASStateMachine or one of its features, or to an existing group?").derived()
+                .because("Derived from the feature model: ASStateMachine has no group of the kind the new feature MergedComputeUnit gets.");
+        answerAlways("ASStateMachine", "[FCPR] Below which feature should the new group of the new feature MergedComputeUnit be created?").determined()
+                .because("Determined by containment: the new element is part of the element realising ASStateMachine, so its group goes below ASStateMachine.");
+        answerAlways("Optional", "[FCPR] In which kind of group below ASStateMachine should the new feature MergedComputeUnit be added?").derived()
+                .because("Derived from the feature model: MergedComputeUnit mirrors an element whose feature is optional, so the new feature is optional too.");
         answerRemainingDialogsWithDefaults();
 
         addDevice("AutonomousSystemElectrics", "MergedComputeUnit", DeviceKind.CONTROL_UNIT);
@@ -374,6 +403,15 @@ public class Scenario3Test extends KARaceIngTestBase {
         answerExistingElementForFeature("FrameMountedTank", "FrameMountingPoints")
                 .because("Variability Engineer DES: the Design Engineer has already modelled the mounting points; the new design "
                         + "option is realised by them, so no second element is created.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Feature of the containing element", "[FCPR] The new Assembly Halfcoque in the CRASH model has no feature.").derived()
+                .because("Derived from the mapping: Halfcoque is part of PrimaryStructure, which realises PrimaryStructure; the requirement introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Assembly SteelRearFrame in the CRASH model has no feature.").derived()
+                .because("Derived from the mapping: SteelRearFrame is part of PrimaryStructure, which realises PrimaryStructure; the requirement introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Assembly FrameMountingPoints in the DES model has no feature.").derived()
+                .because("Derived from the mapping: FrameMountingPoints is part of HydrogenTank, which realises HydrogenTank; the requirement introduces no feature of its own for it.");
+        answerAlways("Features of the overlapping element FrameMountingPoints (DES)", "[FCPR] The new Item DES-FrameMountingPoints in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-FrameMountingPoints is the counterpart of FrameMountingPoints (DES), whose features it realises.");
         answerRemainingDialogsWithDefaults();
 
         addToCad("CRASH", "PrimaryStructure", assembly("Halfcoque"));

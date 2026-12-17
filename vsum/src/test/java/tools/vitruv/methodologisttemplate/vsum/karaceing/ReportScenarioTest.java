@@ -175,6 +175,21 @@ public class ReportScenarioTest extends KARaceIngTestBase {
     @DisplayName("R1 Brake disc becomes vented (KA-RaceIng-1)")
     public void reportScenario1VentedBrakeDisc() {
         answerRequirementMapping("ANF-R01", "HydraulicBrakes", "Vented discs concern the discs of the hydraulic brake system.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Feature of the containing element", "[FCPR] The new Cylinder FrontBrakeDiscHole1 in the DES model has no feature.").derived()
+                .because("Derived from the mapping: FrontBrakeDiscHole1 is part of FrontBrakeDisc, which realises HydraulicBrakes; the requirement introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Cylinder FrontBrakeDiscHole2 in the DES model has no feature.").derived()
+                .because("Derived from the mapping: FrontBrakeDiscHole2 is part of FrontBrakeDisc, which realises HydraulicBrakes; the requirement introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Cylinder FrontBrakeDiscHole3 in the DES model has no feature.").derived()
+                .because("Derived from the mapping: FrontBrakeDiscHole3 is part of FrontBrakeDisc, which realises HydraulicBrakes; the requirement introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Cylinder FrontBrakeDiscHole4 in the DES model has no feature.").derived()
+                .because("Derived from the mapping: FrontBrakeDiscHole4 is part of FrontBrakeDisc, which realises HydraulicBrakes; the requirement introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Cylinder FrontBrakeDiscHole5 in the DES model has no feature.").derived()
+                .because("Derived from the mapping: FrontBrakeDiscHole5 is part of FrontBrakeDisc, which realises HydraulicBrakes; the requirement introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Cylinder FrontBrakeDiscHole6 in the DES model has no feature.").derived()
+                .because("Derived from the mapping: FrontBrakeDiscHole6 is part of FrontBrakeDisc, which realises HydraulicBrakes; the requirement introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new BooleanOperation FrontBrakeDiscVented in the DES model has no feature.").derived()
+                .because("Derived from the mapping: FrontBrakeDiscVented is part of FrontBrakeDisc, which realises HydraulicBrakes; the requirement introduces no feature of its own for it.");
         answerRemainingDialogsWithDefaults();
         String massBefore = simParameter("FrontBrakeDiscModel", "mass");
 
@@ -240,6 +255,15 @@ public class ReportScenarioTest extends KARaceIngTestBase {
     @DisplayName("R2 Design change in the brake caliper (KA-RaceIng-2)")
     public void reportScenario2TwoPieceCaliper() {
         answerRequirementMapping("ANF-R02", "HydraulicBrakes", "The two-piece caliper concerns the calipers of the hydraulic brake system.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Feature of the containing element", "[FCPR] The new Box FrontCaliperInnerHalf in the DES model has no feature.").derived()
+                .because("Derived from the mapping: FrontCaliperInnerHalf is part of FrontBrakeCaliper, which realises HydraulicBrakes; the requirement introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Box FrontCaliperOuterHalf in the DES model has no feature.").derived()
+                .because("Derived from the mapping: FrontCaliperOuterHalf is part of FrontBrakeCaliper, which realises HydraulicBrakes; the requirement introduces no feature of its own for it.");
+        answerAlways("Features of the overlapping element FrontCaliperInnerHalf (DES)", "[FCPR] The new Item DES-FrontCaliperInnerHalf in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-FrontCaliperInnerHalf is the counterpart of FrontCaliperInnerHalf (DES), whose features it realises.");
+        answerAlways("Features of the overlapping element FrontCaliperOuterHalf (DES)", "[FCPR] The new Item DES-FrontCaliperOuterHalf in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: DES-FrontCaliperOuterHalf is the counterpart of FrontCaliperOuterHalf (DES), whose features it realises.");
         answerRemainingDialogsWithDefaults();
 
         addRequirement("ANF-R02", "The brake calipers must be two-piece instead of monobloc (cost, maintainability)");
@@ -389,6 +413,17 @@ public class ReportScenarioTest extends KARaceIngTestBase {
     @Test
     @DisplayName("R5 Removal of the scatter shield violates regulatory requirements (KA-RaceIng-5)")
     public void reportScenario5ScatterShieldRemoval() {
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Keep feature", "[FCPR] The feature AluminiumScatterShield has no realisation in the cad model any more.").derived()
+                .because("Derived from the configurations and traces: a car selects AluminiumScatterShield or a requirement traces it, so it is kept.");
+        answerAlways("Keep feature", "[FCPR] The feature SteelScatterShield has no realisation in the cad model any more.").derived()
+                .because("Derived from the configurations and traces: a car selects SteelScatterShield or a requirement traces it, so it is kept.");
+        answerAlways("Keep feature", "[FCPR] The feature ScatterShield has no realisation in the cad model any more.").derived()
+                .because("Derived from the configurations and traces: a car selects ScatterShield or a requirement traces it, so it is kept.");
+        answerAlways("Keep feature", "[FCPR] The feature AluminiumScatterShield has no realisation in the bom model any more.").derived()
+                .because("Derived from the configurations and traces: a car selects AluminiumScatterShield or a requirement traces it, so it is kept.");
+        answerAlways("Keep feature", "[FCPR] The feature SteelScatterShield has no realisation in the bom model any more.").derived()
+                .because("Derived from the configurations and traces: a car selects SteelScatterShield or a requirement traces it, so it is kept.");
         answerRemainingDialogsWithDefaults();
 
         change(List.of(CADDocument.class), view -> {
@@ -426,6 +461,13 @@ public class ReportScenarioTest extends KARaceIngTestBase {
         answer("BOTSSwitch", "[FCPR] To which existing feature should IntegratedBrakeControlUnit")
                 .because("The unit realises the ELEC feature of the brake over-travel switch, as the separate BOTS device did before "
                         + "(an artefact realises only features of its own domain, 2026-12-14).");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Features of the overlapping element IntegratedBrakeControlUnit (ELEC)", "[FCPR] The new Item ELEC-IntegratedBrakeControlUnit in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: ELEC-IntegratedBrakeControlUnit is the counterpart of IntegratedBrakeControlUnit (ELEC), whose features it realises.");
+        answerAlways("Features of the overlapping element IntegratedBrakeControlUnit (ELEC)", "[FCPR] The new Block IntegratedBrakeControlUnit in the SIM model has no feature.").derived()
+                .because("Derived from the correspondences: IntegratedBrakeControlUnit is the counterpart of IntegratedBrakeControlUnit (ELEC), whose features it realises.");
+        answerAlways("Mandatory", "[FCPR] In which kind of group below VehicleDynamicsControl should the new feature IntegratedBrakeControlUnit be added?").derived()
+                .because("Derived from the feature model: IntegratedBrakeControlUnit mirrors an element whose feature is mandatory, so the new feature is mandatory too.");
         answerRemainingDialogsWithDefaults();
 
         addRequirement("ANF-R06", "ABS and brake over-travel switch shall be integrated into one brake system component");
@@ -523,6 +565,11 @@ public class ReportScenarioTest extends KARaceIngTestBase {
                         + "variant of one of them, so its group goes below Wheels.");
         answer("Optional", "[FCPR] In which kind of group below Wheels should the new feature IntermediateTyres")
                 .because("Slick and rain tyres stay the standard; a car without intermediates is still valid.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Features of the overlapping element IntermediateTyres (KIN)", "[FCPR] The new Block IntermediateTyres in the SIM model has no feature.").derived()
+                .because("Derived from the correspondences: IntermediateTyres is the counterpart of IntermediateTyres (KIN), whose features it realises.");
+        answerAlways("Optional", "[FCPR] In which kind of group below VehicleDynamicsControl should the new feature IntermediateTyres be added?").derived()
+                .because("Derived from the feature model: IntermediateTyres mirrors an element whose feature is optional, so the new feature is optional too.");
         answerRemainingDialogsWithDefaults();
 
         change(List.of(CADDocument.class), view -> {
@@ -553,6 +600,15 @@ public class ReportScenarioTest extends KARaceIngTestBase {
     @DisplayName("R9 Addition of a brake over-travel monitoring sensor (KA-RaceIng-9)")
     public void reportScenario9BotsSensor() {
         answerRequirementMapping("ANF-R09", "BOTSSwitch", "Over-travel monitoring extends the function of the brake over-travel switch device of the electrical design.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Feature of the containing element", "[FCPR] The new Device BOTSTravelSensor in the ELEC model has no feature.").derived()
+                .because("Derived from the mapping: BOTSTravelSensor is part of BrakeSensors, which realises Sensors; the requirement introduces no feature of its own for it.");
+        answerAlways("Features of the overlapping element BOTSTravelSensor (ELEC)", "[FCPR] The new Item ELEC-BOTSTravelSensor in the KA-RaceIng BOM model has no feature.").derived()
+                .because("Derived from the correspondences: ELEC-BOTSTravelSensor is the counterpart of BOTSTravelSensor (ELEC), whose features it realises.");
+        answerAlways("Features of the overlapping element BOTSTravelSensor (ELEC)", "[FCPR] The new Block BOTSTravelSensor in the SIM model has no feature.").derived()
+                .because("Derived from the correspondences: BOTSTravelSensor is the counterpart of BOTSTravelSensor (ELEC), whose features it realises.");
+        answerAlways("Mandatory", "[FCPR] In which kind of group below VehicleDynamicsControl should the new feature BOTSTravelSensor be added?").derived()
+                .because("Derived from the feature model: BOTSTravelSensor mirrors an element whose feature is mandatory, so the new feature is mandatory too.");
         answerRemainingDialogsWithDefaults();
 
         addRequirement("ANF-R09", "Brake pedal over-travel shall be detected and a warning shown to the driver");

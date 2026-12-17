@@ -121,9 +121,14 @@ def corr_end(o):
 def rationale_of(rules, q, a):
     """The rationale the test recorded for the scripted answer (decisions.json, see KARaceIngTestBase.Decision)."""
     for r in rules:
-        if all(f in (q or '') for f in r['fragments']) and ((a or '').startswith(r['choice']) if r['prefix'] else a == r['choice']):
-            return r['rationale'], r['default']
-    return None, None
+        # 2026-12-16: derived answers (choice "(derived)") match whatever the derivation chose
+        if all(f in (q or '') for f in r['fragments']) and (r['choice'] == '(derived)' or ((a or '').startswith(r['choice']) if r['prefix'] else a == r['choice'])):
+            return r['rationale'], r['default'], r.get('basis', 'default' if r['default'] else 'scripted')
+    # an answer by position (answerAlwaysFirst: the first choice, labelled by its meaning) matches by its fragments
+    for r in rules:
+        if r.get('basis') in ('derived', 'determined') and all(f in (q or '') for f in r['fragments']):
+            return r['rationale'], r['default'], r['basis']
+    return None, None, None
 
 
 def steps_of(folder):
@@ -150,8 +155,8 @@ def steps_of(folder):
                 if key in seen:
                     continue
                 seen.add(key)
-                why, dflt = rationale_of(rules, i.get('message'), ans) if ch else (None, None)
-                inter.append(dict(q=i.get('message'), a=ans, n=len(ch), r=why, df=dflt))
+                why, dflt, basis = rationale_of(rules, i.get('message'), ans) if ch else (None, None, None)
+                inter.append(dict(q=i.get('message'), a=ans, n=len(ch), r=why, df=dflt, b=basis))
             hops.append(dict(original=summarise(pc['original']), consequential=summarise(pc['consequential']), dialogs=inter))
         corr = lambda cs: [[c.get('tag', ''), corr_end(c.get('left')), corr_end(c.get('right'))] for c in cs if 'error' not in c]
         notes = []

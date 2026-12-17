@@ -147,6 +147,9 @@ public class Scenario6Test extends KARaceIngTestBase {
                 .because("Variability Engineer KIN: the kinematics tables existed only to feed the Simulink tyre model; the C++ "
                         + "controller reads its parameters from its own file, so the option has no purpose any more (EV3 and CV1, "
                         + "which select it, get it as deprecated).");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Delete artefact", "[FCPR] The feature KinematicsForTyreModel was removed.").derived()
+                .because("Derived from the traces: the requirement ZIE-033 traces only the removed feature KinematicsForTyreModel, so it is deleted.");
         answerRemainingDialogsWithDefaults();
 
         change(List.of(SimulinkModel.class), view -> {
@@ -172,6 +175,9 @@ public class Scenario6Test extends KARaceIngTestBase {
     @Test
     @DisplayName("6.2-B Old inverter after the XPulse change (ELEC / SIM)")
     public void scenario62B() {
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Keep feature", "[FCPR] The feature HighVoltage has no realisation in the bom model any more.").derived()
+                .because("Derived from the configurations and traces: a car selects HighVoltage or a requirement traces it, so it is kept.");
         answerRemainingDialogsWithDefaults();
 
         removeElement(ElectricalDesign.class, null, "OldInverter");
@@ -213,6 +219,9 @@ public class Scenario6Test extends KARaceIngTestBase {
                 .because("Variability Engineer THERMO: with the relief analysis gone, backfire protection is no longer an analysed "
                         + "option; its remaining thermal artefacts are deleted with it (the relief valve of DES is not traced to "
                         + "the feature and stays).");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Delete constraint", "[Constraint] The feature BackfireProtection was removed.").determined()
+                .because("Determined: the constraint C039 names the removed feature and has no meaning any more; replacing the feature would change its intent.");
         answerRemainingDialogsWithDefaults();
 
         removeElement(ThermalAnalysisModel.class, null, "BackfireReliefAnalysis");
@@ -244,6 +253,11 @@ public class Scenario6Test extends KARaceIngTestBase {
                 .because("Variability Engineer THERMO: without the adapter frame the conversion of the CV1 chassis is no longer "
                         + "built, and the Thermodynamics Engineer has deleted its analysis; the option is removed from the THERMO "
                         + "feature model.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Delete artefact", "[FCPR] The feature EngineConversionToHydrogen was removed.").derived()
+                .because("Derived from the traces: the requirement ZIE-055 traces only the removed feature EngineConversionToHydrogen, so it is deleted.");
+        answerAlways("Delete constraint", "[Constraint] The feature EngineConversionToHydrogen was removed.").determined()
+                .because("Determined: the constraint C038 names the removed feature and has no meaning any more; replacing the feature would change its intent.");
         answerRemainingDialogsWithDefaults();
 
         removeElement(CADDocument.class, "DES", "CV1ChassisAdapterFrame");

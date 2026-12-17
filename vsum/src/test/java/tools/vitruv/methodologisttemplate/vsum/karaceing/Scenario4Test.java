@@ -57,6 +57,9 @@ public class Scenario4Test extends KARaceIngTestBase {
         answer("Keep artefact and map it to Suspension", "[FCPR] The feature UprightMassReduction was removed")
                 .because("Solution-space engineer KIN: the lightweight upright is still needed by the electric cars; only the "
                         + "mass-reduction option for the hydrogen car is dropped, so the part is kept and traced to kin.Suspension.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Delete constraint", "[Constraint] The feature UprightMassReduction was removed.").determined()
+                .because("Determined: the constraint C062 names the removed feature and has no meaning any more; replacing the feature would change its intent.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> removeFeature(model, "UprightMassReduction"));
@@ -78,6 +81,9 @@ public class Scenario4Test extends KARaceIngTestBase {
         answer("Keep artefact and map it to HydrogenStorageSystem", "[FCPR] The feature TankSystemIntegration was removed")
                 .because("Design Engineer: the adapter frame also carries the H2 storage system of the converted car CV2; deleting "
                         + "it would break CV2, so it is kept and traced to des.HydrogenStorageSystem.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Delete constraint", "[Constraint] The feature TankSystemIntegration was removed.").determined()
+                .because("Determined: the constraint C016 names the removed feature and has no meaning any more; replacing the feature would change its intent.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> removeFeature(model, "TankSystemIntegration"));
@@ -99,6 +105,9 @@ public class Scenario4Test extends KARaceIngTestBase {
         answerAlways("Delete artefact", "[FCPR] The feature BackfireProtection was removed")
                 .because("Thermodynamics Engineer: the backfire analyses exist only for the removed option; keeping them would "
                         + "leave analyses of a function no car has.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Delete constraint", "[Constraint] The feature BackfireProtection was removed.").determined()
+                .because("Determined: the constraint C039 names the removed feature and has no meaning any more; replacing the feature would change its intent.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> removeFeature(model, "BackfireProtection"));
@@ -125,6 +134,11 @@ public class Scenario4Test extends KARaceIngTestBase {
         answerAlways("Delete artefact", "[FCPR] The feature MechanicallyAttachedBracing was removed")
                 .because("Crash Structure Engineer: the bolted bracing is replaced by the bonded one; its parts have no use in "
                         + "any car of the line.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Delete constraint", "[Constraint] The feature MechanicallyAttachedBracing was removed.").determined()
+                .because("Determined: the constraint C023 names the removed feature and has no meaning any more; replacing the feature would change its intent.");
+        answerAlways("Keep feature", "[FCPR] The feature Fasteners has no realisation in the bom model any more.").derived()
+                .because("Derived from the configurations and traces: a car selects Fasteners or a requirement traces it, so it is kept.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> removeFeature(model, "MechanicallyAttachedBracing"));
@@ -152,6 +166,11 @@ public class Scenario4Test extends KARaceIngTestBase {
         answerAlways("Delete artefact", "[FCPR] The feature EngineConversionToHydrogen was removed")
                 .because("Thermodynamics Engineer: the conversion analyses only describe the dropped conversion; they are deleted "
                         + "with it.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Delete constraint", "[Constraint] The feature EngineConversionToHydrogen was removed.").determined()
+                .because("Determined: the constraint C038 names the removed feature and has no meaning any more; replacing the feature would change its intent.");
+        answerAlways("Keep feature", "[FCPR] The feature CombustionEngine has no realisation in the bom model any more.").derived()
+                .because("Derived from the configurations and traces: a car selects CombustionEngine or a requirement traces it, so it is kept.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> removeFeature(model, "EngineConversionToHydrogen"));
@@ -183,6 +202,11 @@ public class Scenario4Test extends KARaceIngTestBase {
                 .because("Variability Engineer DES: without the conversion development type no car integrates a tank into an "
                         + "existing chassis; the feature has no realisation left and no future use, so it is removed (CV2, which "
                         + "selects it, gets it as deprecated).");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Delete constraint", "[Constraint] The feature DevelopmentType was removed.").determined()
+                .because("Determined: the constraint C016 names the removed feature and has no meaning any more; replacing the feature would change its intent.");
+        answerAlways("Delete artefact", "[FCPR] The feature TankSystemIntegration was removed.").derived()
+                .because("Derived from the traces: the requirement ZIE-060 traces only the removed feature TankSystemIntegration, so it is deleted.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> removeFeature(model, "DevelopmentType"));
@@ -211,6 +235,9 @@ public class Scenario4Test extends KARaceIngTestBase {
         answerAlways("Delete artefact", "[FCPR] The feature", "was removed", "in the CRASH model")
                 .because("Crash Structure Engineer: the 2019 harness brackets and bracing joints are only needed for the retired rule "
                         + "set.");
+        // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        answerAlways("Delete constraint", "[Constraint] The feature FS2019 was removed.").determined()
+                .because("Determined: the constraint C018 names the removed feature and has no meaning any more; replacing the feature would change its intent.");
         answerRemainingDialogsWithDefaults();
 
         changeFeatureModel(model -> removeFeature(model, "FS2019"));

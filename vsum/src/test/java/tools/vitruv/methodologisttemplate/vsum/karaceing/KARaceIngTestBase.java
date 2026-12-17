@@ -465,9 +465,30 @@ public abstract class KARaceIngTestBase {
     protected final class Decision {
         private final List<String[]> rules = new ArrayList<>();
         private boolean isDefault;
+        /** scripted (the test's own answer), derived (from the data), determined (by the rules), decision (an engineer's). */
+        private String basis = "scripted";
 
         private Decision rule(String choice, boolean prefix, String... fragments) {
             rules.add(new String[] { choice, Boolean.toString(prefix), String.join("\u0001", fragments) });
+            return this;
+        }
+
+        /** The answer follows from the data of the V-SUM (mapping, traces, feature model, configurations). */
+        public Decision derived() {
+            basis = "derived";
+            return this;
+        }
+
+        /** The rules leave no real choice. */
+        public Decision determined() {
+            basis = "determined";
+            return this;
+        }
+
+        /** A documented decision of the engineer who is asked. */
+        public Decision decision() {
+            basis = "decision";
+            isDefault = true;
             return this;
         }
 
@@ -476,7 +497,8 @@ public abstract class KARaceIngTestBase {
             for (String[] r : rules) {
                 decisions.add("{\"choice\":" + ConstraintStore.json(r[0]) + ",\"prefix\":" + r[1] + ",\"fragments\":["
                         + java.util.Arrays.stream(r[2].split("\u0001")).map(ConstraintStore::json).collect(Collectors.joining(","))
-                        + "],\"rationale\":" + ConstraintStore.json(rationale) + ",\"default\":" + isDefault + "}");
+                        + "],\"rationale\":" + ConstraintStore.json(rationale) + ",\"default\":" + isDefault
+                        + ",\"basis\":" + ConstraintStore.json(basis) + "}");
             }
             return this;
         }
@@ -528,44 +550,214 @@ public abstract class KARaceIngTestBase {
     }
 
     /**
-     * Conservative answers for all dialogs of the Feature CPRs not scripted by the test: a new artefact gets the
-     * features of the element it overlaps with or the feature of its containing element, artefacts of removed
-     * features are kept and mapped to the parent feature, features without realisation are kept. (The overlap
-     * CPRs ask nothing: they create 1:1 counterparts and notify the owners of other overlapping artefacts.) A
-     * constraint that names a removed feature is deleted. Scripted answers take precedence (they are registered first).
+     * DRAFT (AI-written, Claude, 2026-12-16, decisions of Fabian): the answers to all dialogs that the test does not
+     * script itself, derived from the data of the V-SUM when the dialog is asked instead of fixed defaults. Each answer
+     * records its basis: <em>determined</em> (the rules leave no real choice), <em>derived</em> (computed from the
+     * mapping, the traces, the feature model or the configurations), or <em>decision</em> (a documented engineer's
+     * decision). A dialog that no rule covers fails the test. Scripted answers take precedence (registered first).
+     * The method keeps its old name, so the tests need no change.
      */
     protected void answerRemainingDialogsWithDefaults() {
-        // every artefact corresponds to a feature: a new artefact gets the features of the element it overlaps
-        // with, otherwise the feature of its containing element
-        defaultDecision(answerAlwaysStartingWith("Features of the overlapping element", "[FCPR] The new", "It overlaps with"))
-                .because("Default: a 1:1 counterpart (BOM item, mirrored block) realises the same variability as the element it was "
-                        + "created for. It gets that element's features of its own domain; a BOM item, which has no variability model, "
-                        + "gets the element's features, and a counterpart in a domain without such a feature gets a new feature (2026-12-14).");
-        defaultDecision(answerAlways("Feature of the containing element", "[FCPR] The new"))
-                .because("Default: a new part of an existing artefact belongs to the variability of its container; the solution-space "
-                        + "engineer introduces no new feature without a decision of the variability engineer.");
-        defaultDecision(answerAlwaysStartingWith("Keep artefact and map it to", "[FCPR] The feature", "was removed"))
-                .because("Default: removing a feature does not delete work of other stakeholders unasked; the artefact stays "
-                        + "and is mapped to the parent feature, so it is still traced.");
-        defaultDecision(answerAlways("Keep feature", "[FCPR] The feature", "has no realisation"))
-                .because("Default: the variability engineer, not the solution-space engineer, decides on the product line; a "
-                        + "feature without realisation is kept until that decision.");
-        // 2026-12-13: a new feature goes into a new group (as before the question existed)
-        defaultDecision(answerAlways("New group", "[FCPR] Should the new feature"))
-                .because("Default: a new feature gets a group of its own below the feature of the containing element; adding it to "
-                        + "an existing alternative or or group changes the meaning of that group and is the variability engineer's decision.");
-        // 2026-12-13: a new group goes below the feature of the containing element (the first choice)
-        defaultDecision(answerAlwaysFirst("Feature of the containing element", "[FCPR] Below which feature should the new group"))
-                .because("Default: the new group goes below the feature of the containing element, as before the question existed; "
-                        + "placing it below another feature of the subtree is the variability engineer's decision.");
-        // 2026-12-14: the new feature of a counterpart (no feature of the overlapping element in its own domain) is optional
-        defaultDecision(answerAlways("Optional", "[FCPR] In which kind of group below"))
-                .because("Default: the new feature of a counterpart is optional, as the element it was created for is a choice of its "
-                        + "own domain; a mandatory feature would make every existing car invalid.");
-        // a constraint that names a removed feature is deleted (the Variability Engineer could also replace the feature)
-        defaultDecision(answerAlways("Delete constraint", "[Constraint] The feature", "was removed"))
-                .because("Default: a constraint over a removed feature has no meaning any more; replacing the feature would "
+        // 1 a 1:1 counterpart realises the same variability as its partner
+        basis("derived", answerDerived(this::overlapOrContaining, "[FCPR] The new", "It overlaps with"))
+                .because("Derived from the correspondences: a counterpart (BOM item, mirrored block) gets the features of an "
+                        + "overlapping element that has features (in a domain without such a feature: a new feature); if no "
+                        + "overlapping element has a feature yet, e.g. only the part's own new BOM item, the new element belongs "
+                        + "to the variability of its container and gets the feature of the containing element.");
+        // 2 a new part of an existing artefact: the features that realise its container
+        basis("derived", answerAlways("Feature of the containing element", "[FCPR] The new"))
+                .because("Derived from the mapping: the new element is part of an artefact that realises this feature, and the "
+                        + "change's requirement introduces no feature of its own for it.");
+        // 6 removed feature: requirements traced only to it are deleted, models are kept (decision of Fabian)
+        basis("derived", answerAlways("Delete artefact", "[FCPR] The feature", "was removed", " in the PRJ model?"))
+                .because("Derived from the traces: the requirement traces only the removed feature (the rule asks only then), "
+                        + "so it has no purpose any more and is deleted.");
+        basis("decision", answerAlwaysStartingWith("Keep artefact and map it to", "[FCPR] The feature", "was removed"))
+                .because("Decision: the model element realises only the removed feature, but it is work of its domain's "
+                        + "engineer, who decides on deleting it; until then it stays, mapped to the parent feature.");
+        // 7 feature without realisation: removed unless a car selects it or a requirement traces it
+        basis("derived", answerDerived(this::keepOrRemove, "[FCPR] The feature", "has no realisation"))
+                .because("Derived from the configurations and traces: the feature is kept if a car selects it or a "
+                        + "requirement traces it, else removed.");
+        // 4 new or existing group: the existing group of the derived kind below the containing feature
+        basis("derived", answerDerived(this::newOrExistingGroup, "[FCPR] Should the new feature"))
+                .because("Derived from the feature model: the new feature joins an existing group of the kind derived below "
+                        + "(rule 3) under the containing feature; if there is none, it gets a new group.");
+        basis("derived", answerDerived(this::existingGroup, "[FCPR] To which existing group should the new feature"))
+                .because("Derived from the feature model: the group of the derived kind below the containing feature.");
+        // 5 the new group goes below the feature of the containing element
+        basis("determined", answerAlwaysFirst("Feature of the containing element", "[FCPR] Below which feature should the new group"))
+                .because("Determined by containment: the new element is part of the containing element, so its feature goes "
+                        + "below that element's feature.");
+        // 3 group kind: the variation type of the partner's feature (decision of Fabian)
+        basis("derived", answerDerived(this::groupKind, "[FCPR] In which kind of group below"))
+                .because("Derived from the feature model: the new feature gets the variation type of the feature of the element "
+                        + "it was created for (mandatory stays mandatory, every other kind becomes optional); VitruvOCL reports "
+                        + "cars that a new mandatory feature makes invalid.");
+        // 8 a constraint over a removed feature is deleted
+        basis("determined", answerAlways("Delete constraint", "[Constraint] The feature", "was removed"))
+                .because("Determined: a constraint over a removed feature has no meaning any more; replacing the feature would "
                         + "change the constraint's intent.");
+    }
+
+    private Decision basis(String basis, Decision decision) {
+        decision.basis = basis;
+        decision.isDefault = "decision".equals(basis);
+        return decision;
+    }
+
+    /** The message of the dialog that a derived answer is being computed for. */
+    private String askedMessage;
+    private final java.util.Map<String, String> derivedAnswers = new java.util.HashMap<>();
+    /** placement of a new feature (rule 4): feature -&gt; containing feature, for the follow-up dialog. */
+    private final java.util.Map<String, String> placementParent = new java.util.HashMap<>();
+
+    /** Answers every matching dialog with the choice that starts with what the chooser derives from the message. */
+    private Decision answerDerived(java.util.function.Function<String, String> chooser, String... messageFragments) {
+        userInteraction.onMultipleChoiceSingleSelection(d -> {
+            if (containsAll(d.getMessage(), messageFragments)) {
+                askedMessage = d.getMessage();
+                return true;
+            }
+            return false;
+        }).always().respondWithChoiceMatching(choice -> {
+            String wanted = derivedAnswers.computeIfAbsent(askedMessage, chooser);
+            return choice.startsWith(wanted);
+        });
+        return new Decision().rule("(derived)", true, messageFragments);
+    }
+
+    private static String group(String message, String regex, int index) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile(regex).matcher(message);
+        if (!m.find()) {
+            throw new AssertionError("no rule for the dialog: " + message);
+        }
+        return m.group(index);
+    }
+
+    /** Rule 1: the features of an overlapping element that has features, else the feature of the containing element. */
+    private String overlapOrContaining(String message) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\[FCPR\\] The new (\\S+) (\\S+) in the (.+?) model has no feature")
+                .matcher(message);
+        if (!m.find()) {
+            throw new AssertionError("no rule for the dialog: " + message);
+        }
+        EObject artefact = null;
+        for (var resource : vsum.getViewSourceModels()) {
+            if (resource.getContents().isEmpty()) {
+                continue;
+            }
+            EObject root = resource.getContents().get(0);
+            if (m.group(3).equals(KARaceIngUtil.nameOf(root))) {
+                artefact = m.group(2).equals(KARaceIngUtil.nameOf(root)) ? root : InitialStateLoader.findByName(root, m.group(2));
+                if (artefact != null) {
+                    break;
+                }
+            }
+        }
+        if (artefact == null) {
+            throw new AssertionError("no rule for the dialog (no element " + m.group(2) + " in " + m.group(3) + "): " + message);
+        }
+        for (EObject partner : correspondences().getCorrespondingEObjects(artefact, null)) {
+            if (partner instanceof Feature || partner.eResource() == null || partner.eResource().getContents().isEmpty()) {
+                continue;
+            }
+            boolean hasFeature = correspondences().getCorrespondingEObjects(partner, null).stream()
+                    .anyMatch(o -> o instanceof Feature f && f.eContainer() != null);
+            if (hasFeature) {
+                return "Features of the overlapping element " + KARaceIngUtil.nameOf(partner) + " ("
+                        + KARaceIngUtil.nameOf(partner.eResource().getContents().get(0)) + ")";
+            }
+        }
+        return "Feature of the containing element";
+    }
+
+    /** Rule 7. */
+    private String keepOrRemove(String message) {
+        String feature = group(message, "The feature (\\S+) has no realisation", 1);
+        for (String car : List.of("EV3", "CV2", "CV1")) {
+            EObject configuration = inVsum("karaceing.config", car);
+            if (configuration instanceof Configuration c) {
+                configurationPackage.Feature f = configFeature(c, feature);
+                if (f != null && f.isIsSelected()) {
+                    return "Keep feature";
+                }
+            }
+        }
+        EObject f = inVsum("karaceing.uvl", feature);
+        if (f != null && !correspondences().getCorrespondingEObjects(f, tools.vitruv.methodologisttemplate.consistency.karaceing.KARaceIngUtil.TRACE).isEmpty()) {
+            return "Keep feature";
+        }
+        return "Remove feature";
+    }
+
+    /** Rule 3: the variation type of the feature of the element the new feature was created for. */
+    private String groupKind(String message) {
+        return kindFor(group(message, "should the new feature (\\S+) be added\\?", 1), message);
+    }
+
+    private String kindFor(String newFeature, String message) {
+        EObject artefact = null;
+        for (var resource : vsum.getViewSourceModels()) {
+            String file = resource.getURI().lastSegment();
+            if (file.endsWith(".uvl") || file.endsWith(".config") || resource.getContents().isEmpty()) {
+                continue;
+            }
+            EObject found = InitialStateLoader.findByName(resource.getContents().get(0), newFeature);
+            if (found != null) {
+                artefact = found;
+                break;
+            }
+        }
+        if (artefact == null) {
+            throw new AssertionError("no rule for the dialog (no element " + newFeature + "): " + message);
+        }
+        // the features of the element's partners (the element itself has none yet); if the name found the partner
+        // (a mirrored element has the same name), its own features
+        List<UVLPackage.Feature> partnerFeatures = new ArrayList<>();
+        for (EObject o : correspondences().getCorrespondingEObjects(artefact, null)) {
+            if (o instanceof UVLPackage.Feature feature) {
+                partnerFeatures.add(feature);
+            } else if (o.eResource() != null) {
+                for (EObject f : correspondences().getCorrespondingEObjects(o, null)) {
+                    if (f instanceof UVLPackage.Feature feature) {
+                        partnerFeatures.add(feature);
+                    }
+                }
+            }
+        }
+        String kind = null;
+        for (UVLPackage.Feature feature : partnerFeatures) {
+            if (feature.eContainer() != null) {
+                kind = "Mandatory".equals(feature.eContainer().eClass().getName()) || "Mandatory".equals(kind) ? "Mandatory" : "Optional";
+            }
+        }
+        if (kind == null) {
+            throw new AssertionError("no rule for the dialog (" + newFeature + " has no partner with a feature): " + message);
+        }
+        return kind;
+    }
+
+    /** Rule 4. */
+    private String newOrExistingGroup(String message) {
+        String feature = group(message, "Should the new feature (\\S+) be added in a new group below (\\S+) or", 1);
+        String containing = group(message, "Should the new feature (\\S+) be added in a new group below (\\S+) or", 2);
+        String kind = kindFor(feature, message);
+        EObject parent = inVsum("karaceing.uvl", containing);
+        if (parent instanceof UVLPackage.Feature p) {
+            for (UVLPackage.Group g : p.getChildren()) {
+                if (g.eClass().getName().equals(kind)) {
+                    placementParent.put(feature, containing);
+                    return "Existing group";
+                }
+            }
+        }
+        return "New group";
+    }
+
+    private String existingGroup(String message) {
+        String feature = group(message, "should the new feature (\\S+) be added\\?", 1);
+        return kindFor(feature, message) + " group below " + placementParent.getOrDefault(feature, "") + " (";
     }
 
     private Decision defaultDecision(Decision decision) {
