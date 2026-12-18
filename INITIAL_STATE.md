@@ -120,7 +120,8 @@ Consequences for the reactions:
   components. A new artefact is mapped to:
   - the feature of its containing element (offered first);
   - the features of an element it overlaps with;
-  - another existing feature;
+  - another existing feature (since 2026-12-18: an existing feature below the feature of its containing
+    element, chosen by walking down the feature tree; see `KARACEING.md`, "Reverse subtree walk");
   - or a new feature.
 
   There is no "no feature" option.

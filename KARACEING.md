@@ -176,14 +176,16 @@ Rule for all of them: **there is no artefact without a feature.**
 * `FeatureRemovalTo<MM>`: an artefact of a removed feature that still realises another feature keeps
   it. Otherwise it is deleted or kept and mapped to the parent feature.
 * `<MM>ToFeatureModel` (also for BOM and brake system): every new artefact is mapped to the feature of
-  its containing element, to the features of an element it overlaps with, to another existing feature,
-  or to a new feature. A removed artefact loses its feature links, and a feature without any remaining
-  realisation is removed or kept.
+  its containing element, to the features of an element it overlaps with (BOM and brake system only since
+  2026-12-17), to an existing feature below the feature of its containing element (tree walk, since
+  2026-12-18), or to a new feature. A removed artefact loses its feature links, and a feature without any
+  remaining realisation is removed or kept.
 * `Overlap<Src>To<Tgt>`: see "Overlap CPRs" below.
 * Requirement traces: a requirement traces to every artefact of the features it is mapped to. The
   reverse FCPRs keep this: a newly mapped artefact gets the traces, a newly mapped requirement traces to
   all artefacts of its feature and their owners are notified. An artefact may be mapped to an existing
-  feature of any role (own role first).
+  feature of any role (own role first); since 2026-12-14 only of its own role (engineering roles), and since
+  2026-12-18 only in the subtree of the feature of its containing element (all reverse FCPRs).
 * `FeatureEvolutionToConfig`: for a removed feature (and the features below it), per configuration
   (decision 2026-11-23; before, it was deleted everywhere): if the configuration selects it, its configuration
   feature stays and is marked as deprecated (`configurationPackage::Feature.isDeprecated`), and VitruvOCL
@@ -197,7 +199,8 @@ domain (the subtree of its domain root). In the reverse FCPRs of the engineering
 `Features of the overlapping element` links the features of the overlapping element that lie in the artefact's own
 domain; if there are none, the artefact gets a new feature (the dialogs of `New feature`, `addNewFeatureForArtefact`;
 a name that exists already is prefixed with the domain, e.g. `SimXPulseInverter`). `Existing feature` offers only the
-features of the own domain (`KARaceIngUtil.featuresOfDomain`). Exempt: the BOM and the brake specification, which
+features of the own domain (`KARaceIngUtil.featuresOfDomain`; since 2026-12-18 only those in the subtree of the
+feature of the containing element, see "Reverse subtree walk" below). Exempt: the BOM and the brake specification, which
 have no variability model of their own; their artefacts realise the features of the CAD elements they overlap with.
 The requirements are no domain model: a requirement realises the features of PRJ (untagged) and traces to the features
 of the other roles (tag `trace`, `KARaceIngUtil.TRACE`); the requirements FCPR and the feature removal use the tag,
@@ -218,6 +221,30 @@ feature as `New feature` (6 SIM dialogs, answered `New feature` now). The requir
 rule creates an `overlap` correspondence for a requirement). The BOM and the brake specification keep the choice (they
 link all features of the partner, see above). `karaceing-generator/rxgen.py` still emits the older reverse rules (it
 predates the decisions of 2026-12-13 and 2026-12-14 as well), so it must not be rerun over the hand-edited rules.
+
+**Reverse subtree walk (2026-12-18).** Same template in KA-RaceIng, x-PPU and BCS. P = the feature of the containing
+element; subtree(P) = P and all features below it. In all eight reverse FCPRs (`reverse/*ToFeatureModel`):
+* Candidates: the old candidates (`featuresOfDomain` for CAD, ELEC, SIM, THERMO, VAL; `domainFirst`, i.e. all
+  features, for the requirements, the BOM and the brake specification) intersected with subtree(P). Nothing outside
+  subtree(P) is offered.
+* First dialog: options `Feature of the containing element`, `Existing feature`, `New feature` (BOM and brake
+  specification: with the `Features of the overlapping element ...` options before `Existing feature`, unchanged).
+  The message says "to an existing feature below P" instead of "to another existing feature". `Existing feature` is
+  left out if subtree(P) has no candidate besides P (then the branches are chosen by label, not by index).
+* `Existing feature` no longer shows one flat list. It walks down the tree from P (`mapArtefactToExistingFeature`,
+  a loop in the routine; no util change). Each question offers, in this order: `<Current> (this feature)` (only below
+  P and if the current feature is a candidate), the sub-features without candidate sub-features (`<Child>`), and the
+  sub-features with candidate sub-features (`<Child> (has sub-features)`, leads to the next question). The message:
+  `[FCPR] To which existing feature should <element> (<domain>) be mapped? Current feature: <P > ... > Current>.`
+  followed by `Choose one of its sub-features.` (at P) or `Choose '<Current> (this feature)' to map it here, or one
+  of its sub-features.`, then `A sub-feature marked '(has sub-features)' leads to a further question.` A question with
+  one option is not asked; no answer maps to P (as before).
+* `New feature`: unchanged; its groups and parent features already lay in subtree(P) (decision of 2026-12-13).
+
+Scripted answers (tests): of the 15 scripted "To which existing feature" decisions, 7 chose P itself and now answer
+`Feature of the containing element`; 3 chose a direct sub-feature of P and answer one walk question (fragment
+`Current feature: <P>.`); 5 chose a feature outside subtree(P) and answer `Feature of the containing element` (subtree
+outliers, listed in `docs/reverse-subtree-outliers.md`, assertions marked `subtree outlier`).
 
 **Same order in every run (2026-12-17).** Two capture runs before this change differed in 13 of 46 tests (count from the
 task, not re-checked here). The cause: two collections of
