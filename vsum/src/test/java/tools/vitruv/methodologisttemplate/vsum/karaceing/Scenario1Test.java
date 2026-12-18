@@ -332,7 +332,8 @@ public class Scenario1Test extends KARaceIngTestBase {
         answer("Existing feature", "[FCPR] The new Assembly SidePodTankAssembly in the DES model has no feature")
                 .because("Variability Engineer DES: the tank in the side pod is the existing design option des.SidePodMounting "
                         + "(ZIE-030); a new feature would duplicate it, so the assembly is traced to the existing feature.");
-        answer("SidePodMounting", "[FCPR] To which existing feature should SidePodTankAssembly")
+        // 2026-12-18 (reverse subtree walk): one question from HydrogenStorageSystem, the feature of the containing element
+        answer("SidePodMounting", "[FCPR] To which existing feature should SidePodTankAssembly", "Current feature: HydrogenStorageSystem.")
                 .because("des.SidePodMounting is the DES feature that describes exactly this tank position.");
         // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
         answerAlways("Features of the overlapping element SidePodTankAssembly (DES)", "[FCPR] The new Item DES-SidePodTankAssembly in the KA-RaceIng BOM model has no feature.").derived()

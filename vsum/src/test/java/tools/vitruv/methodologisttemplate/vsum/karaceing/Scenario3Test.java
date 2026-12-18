@@ -141,11 +141,12 @@ public class Scenario3Test extends KARaceIngTestBase {
     @Test
     @DisplayName("3.1-B Lidar mount at the nose (CRASH / AERO)")
     public void scenario31B() {
-        answer("Existing feature", "[FCPR] The new Box NoseLidarBracket in the CRASH model has no feature")
+        // 2026-12-18 (reverse subtree walk): the target is the feature of the containing element itself, so the answer
+        // "Existing feature" + "AntiIntrusionPlate" became "Feature of the containing element"
+        answer("Feature of the containing element", "[FCPR] The new Box NoseLidarBracket in the CRASH model has no feature")
                 .because("Variability Engineer CRASH: the bracket is bolted to the anti-intrusion plate and exists in every car "
-                        + "that has the plate; it adds no variability of its own.");
-        answer("AntiIntrusionPlate", "[FCPR] To which existing feature should NoseLidarBracket")
-                .because("crash.AntiIntrusionPlate is the feature of the part the bracket is attached to.");
+                        + "that has the plate; it adds no variability of its own. crash.AntiIntrusionPlate is the feature of the "
+                        + "part the bracket is attached to.");
         answerRemainingDialogsWithDefaults();
 
         addToCad("CRASH", "AntiIntrusionPlate", box("NoseLidarBracket"));
@@ -163,15 +164,15 @@ public class Scenario3Test extends KARaceIngTestBase {
     @Test
     @DisplayName("3.1-C ROS2 software stack (SIM)")
     public void scenario31C() {
-        answer("Existing feature", "[FCPR] The new Block ROS2StateMachineNode in the SIM model has no feature")
+        // 2026-12-18 (reverse subtree walk): both targets are the feature of the containing element itself, so the answers
+        // "Existing feature" + "ASStateMachine" / "ASFunctionalSafety" became "Feature of the containing element"
+        answer("Feature of the containing element", "[FCPR] The new Block ROS2StateMachineNode in the SIM model has no feature")
                 .because("Variability Engineer SIM: ROS2 replaces ROS1 as the implementation of the AS state machine in every "
-                        + "autonomous car; the middleware is no product decision, so no new feature.");
-        answer("ASStateMachine", "[FCPR] To which existing feature should ROS2StateMachineNode")
-                .because("The node implements sim.ASStateMachine.");
-        answer("Existing feature", "[FCPR] The new Block ROS2SafetyMonitorNode in the SIM model has no feature")
-                .because("As for the state machine node: the ROS2 safety monitor implements the existing functional safety.");
-        answer("ASFunctionalSafety", "[FCPR] To which existing feature should ROS2SafetyMonitorNode")
-                .because("The node implements sim.ASFunctionalSafety.");
+                        + "autonomous car; the middleware is no product decision, so no new feature. The node implements "
+                        + "sim.ASStateMachine.");
+        answer("Feature of the containing element", "[FCPR] The new Block ROS2SafetyMonitorNode in the SIM model has no feature")
+                .because("As for the state machine node: the ROS2 safety monitor implements the existing functional safety, "
+                        + "sim.ASFunctionalSafety.");
         answerRemainingDialogsWithDefaults();
 
         addSimulinkElement("ASStateMachine", "ROS2StateMachineNode", false);
@@ -193,7 +194,8 @@ public class Scenario3Test extends KARaceIngTestBase {
         answer("Existing feature", "[FCPR] The new Box AnalogManometer in the DES model has no feature")
                 .because("Variability Engineer DES: the manometer is a mandatory inspection aid of the pressure regulator in every "
                         + "hydrogen car (no option), so it is traced to the existing feature instead of the BOM-derived one.");
-        answer("PressureRegulator", "[FCPR] To which existing feature should AnalogManometer")
+        // 2026-12-18 (reverse subtree walk): one question from HydrogenTank, the feature of the containing element
+        answer("PressureRegulator", "[FCPR] To which existing feature should AnalogManometer", "Current feature: HydrogenTank.")
                 .because("The manometer reads the pressure behind des.PressureRegulator.");
         // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
         answerAlways("Features of the overlapping element AnalogManometer (DES)", "[FCPR] The new Item DES-AnalogManometer in the KA-RaceIng BOM model has no feature.").derived()
@@ -218,11 +220,11 @@ public class Scenario3Test extends KARaceIngTestBase {
     @DisplayName("3.2-A Real-time battery cell model (SIM) and BMS interface (ELEC)")
     public void scenario32A() {
         // PS 2 (ELEC): the new SS-2 artefact is traced to an existing ELEC feature (step 3a)
-        answer("Existing feature", "[FCPR] The new Device CellDataCANInterface in the ELEC model has no feature")
+        // 2026-12-18 (reverse subtree walk): the target is the feature of the containing element itself, so the answer
+        // "Existing feature" + "BatteryManagementSystem" became "Feature of the containing element"
+        answer("Feature of the containing element", "[FCPR] The new Device CellDataCANInterface in the ELEC model has no feature")
                 .because("Variability Engineer ELEC: every BMS must send the cell data the real-time cell model needs; the interface "
-                        + "is part of the BMS, not an option.");
-        answer("BatteryManagementSystem", "[FCPR] To which existing feature should CellDataCANInterface")
-                .because("The interface is a port of elec.BatteryManagementSystem.");
+                        + "is part of the BMS, not an option. The interface is a port of elec.BatteryManagementSystem.");
         // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
         answerAlways("Feature of the containing element", "[FCPR] The new SubSystem RealTimeCellModel in the SIM model has no feature.").derived()
                 .because("Derived from the mapping: RealTimeCellModel is part of TractionSystemControl, which realises TractionSystemControl; the requirement introduces no feature of its own for it.");
@@ -243,16 +245,18 @@ public class Scenario3Test extends KARaceIngTestBase {
     @Test
     @DisplayName("3.2-B Side-pod tank dynamics (KIN) and tank position (DES)")
     public void scenario32B() {
-        answer("Existing feature", "[FCPR] The new Sketch TankMassSuspensionSetup in the KIN model has no feature")
+        // 2026-12-18 (reverse subtree walk): the target is the feature of the containing element itself, so the answer
+        // "Existing feature" + "SuspensionAdaptationForTankMass" became "Feature of the containing element"
+        answer("Feature of the containing element", "[FCPR] The new Sketch TankMassSuspensionSetup in the KIN model has no feature")
                 .because("Variability Engineer KIN: the set-up realises the existing option of adapting the suspension to the "
-                        + "tank mass; it adds no new choice for a product.");
-        answer("SuspensionAdaptationForTankMass", "[FCPR] To which existing feature should TankMassSuspensionSetup")
-                .because("kin.SuspensionAdaptationForTankMass is exactly the variability the set-up realises.");
+                        + "tank mass; it adds no new choice for a product. kin.SuspensionAdaptationForTankMass is exactly the "
+                        + "variability the set-up realises.");
         // PS 2 (DES): traced to the existing design option (step 3a)
         answer("Existing feature", "[FCPR] The new Assembly LoweredTankPosition in the DES model has no feature")
                 .because("Variability Engineer DES: the lowered position is a detail of the existing side-pod tank option, not a "
                         + "new choice; a new feature would let configurations select it without the side pod.");
-        answer("SidePodMounting", "[FCPR] To which existing feature should LoweredTankPosition")
+        // 2026-12-18 (reverse subtree walk): one question from HydrogenStorageSystem, the feature of the containing element
+        answer("SidePodMounting", "[FCPR] To which existing feature should LoweredTankPosition", "Current feature: HydrogenStorageSystem.")
                 .because("The lowered tank only exists in the side pod: des.SidePodMounting.");
         // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
         answerAlways("Features of the overlapping element LoweredTankPosition (DES)", "[FCPR] The new Item DES-LoweredTankPosition in the KA-RaceIng BOM model has no feature.").derived()
@@ -277,16 +281,15 @@ public class Scenario3Test extends KARaceIngTestBase {
     @Test
     @DisplayName("3.2-C Water-injection system (THERMO) and intake (DES)")
     public void scenario32C() {
-        answer("Existing feature", "[FCPR] The new ThermalSystem WaterInjectionModel in the THERMO model has no feature")
-                .because("Variability Engineer THERMO: the model analyses the existing option thermo.WaterInjection.");
-        answer("WaterInjection", "[FCPR] To which existing feature should WaterInjectionModel")
-                .because("thermo.WaterInjection is the feature the analysis belongs to.");
+        // 2026-12-18 (reverse subtree walk): both targets below are the feature of the containing element itself, so the
+        // answers "Existing feature" + "WaterInjection" / "IntakeSystem" became "Feature of the containing element"
+        answer("Feature of the containing element", "[FCPR] The new ThermalSystem WaterInjectionModel in the THERMO model has no feature")
+                .because("Variability Engineer THERMO: the model analyses the existing option thermo.WaterInjection, the "
+                        + "feature the analysis belongs to.");
         // PS 2 (DES): one SS-2 artefact is traced to an existing DES feature (3a), the other one needs a new DES feature (3b)
-        answer("Existing feature", "[FCPR] The new Box InjectorBosses in the DES model has no feature")
+        answer("Feature of the containing element", "[FCPR] The new Box InjectorBosses in the DES model has no feature")
                 .because("Variability Engineer DES: the bosses are machined into every intake manifold so that one intake fits cars "
-                        + "with and without water injection; they belong to des.IntakeSystem.");
-        answer("IntakeSystem", "[FCPR] To which existing feature should InjectorBosses")
-                .because("The bosses are part of the intake.");
+                        + "with and without water injection; they belong to des.IntakeSystem. The bosses are part of the intake.");
         answer("New feature", "[FCPR] The new Assembly WaterTank in the DES model has no feature")
                 .because("Variability Engineer DES: only cars with water injection carry the water tank (mass, packaging); DES has "
                         + "no feature for it, so a new DES feature is added (the DES problem space did not reflect the change).");

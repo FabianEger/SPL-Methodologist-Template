@@ -81,10 +81,13 @@ public class ReportScenarioTest extends KARaceIngTestBase {
      * feature outside PRJ, 2026-12-14). Register before the defaults.
      */
     private void answerRequirementMapping(String id, String feature, String rationale) {
-        answer("Existing feature", "[FCPR] The new Requirement " + id)
+        // subtree outlier (2026-12-18, reverse subtree walk): the published target feature is not in the subtree of
+        // ProjectAndRequirements, the feature of the containing section, so it cannot be chosen any more; the requirement
+        // is mapped to the feature of the containing element (docs/reverse-subtree-outliers.md)
+        answer("Feature of the containing element", "[FCPR] The new Requirement " + id)
                 .because("Project Manager: the requirement constrains an existing function of the car, it introduces no new "
-                        + "product choice, so it is traced to an existing feature instead of a new one.");
-        answer(feature, "[FCPR] To which existing feature should " + id).because(rationale);
+                        + "product choice. Published target: " + feature + " (" + rationale + "); it lies outside the subtree of "
+                        + "the feature of the containing element, so the requirement is mapped to that feature (subtree outlier).");
     }
 
     /** The Project Manager adds a requirement to the DES requirements (mapped as scripted by answerRequirementMapping). */
@@ -195,15 +198,16 @@ public class ReportScenarioTest extends KARaceIngTestBase {
 
         // step 1: Project Manager - requirement "brake discs must be vented" (mapped to HydraulicBrakes)
         addRequirement("ANF-R01", "Brake discs must be vented (weight reduction and cooling)");
-        assertTrue(correspondingNames("prj.requirements", "ANF-R01", "requirement", "des.cad").contains("FrontBrakeDisc"));
-        assertTrue(correspondingNames("prj.requirements", "ANF-R01", "requirement", "karaceing.bom").contains("DES-FrontBrakeDisc"));
-        assertNotified("Design Engineer", "New requirement ANF-R01", "HydraulicBrakes");
-        assertNotified("Procurement Manager", "New requirement ANF-R01");
+        // subtree outlier: ANF-R01 is mapped to ProjectAndRequirements (the published target HydraulicBrakes is outside its
+        // subtree), so it does not trace to the artefacts of HydraulicBrakes and their owners are not notified
+        assertEquals(List.of("ProjectAndRequirements"), featuresOf("prj.requirements", "ANF-R01"));
+        assertFalse(correspondingNames("prj.requirements", "ANF-R01", "requirement", "des.cad").contains("FrontBrakeDisc"));
 
         // the Project Manager records the decision in the brake specification
         change(List.of(Brakesystem.class), view -> ((BrakeDisk) get(root(view, Brakesystem.class), "FrontBrakeDisk")).setVentilated(true));
         assertEquals("vented", bomValue("DES-FrontBrakeDisc", "specification"), "AR1: the BOM orders vented discs");
-        assertNotified("Procurement Manager", "DES-FrontBrakeDisc", "specification solid -> vented", "ANF-R01");
+        // subtree outlier: ANF-R01 does not trace to the disc, so it is not named as the origin
+        assertNotified("Procurement Manager", "DES-FrontBrakeDisc", "specification solid -> vented");
         assertNotified("Design Engineer", "requires FrontBrakeDisk to be ventilated", "has no ventilation holes");
         assertEquals("false", simParameter("FrontBrakeDiscModel", "ventilated"), "the simulation follows the CAD model, not the specification");
 
@@ -231,7 +235,8 @@ public class ReportScenarioTest extends KARaceIngTestBase {
         assertTrue(number(simParameter("FrontBrakeDiscModel", "mass")) < number(massBefore), "lighter disc");
         assertTrue(number(bomValue("DES-FrontBrakeDisc", "mass")) < number(massBefore) + 1e-3);
         String sim = assertNotified("Simulation Engineer", "FrontBrakeDiscModel", "mass " + massBefore + " -> ", "inertia", "heatCapacity", "ventilated false -> true");
-        assertTrue(sim.contains("ANF-R01"), "change origin: the requirement");
+        // subtree outlier: ANF-R01 does not trace to the disc, so it is not named as the change origin
+        assertFalse(sim.contains("ANF-R01"), "change origin: ANF-R01 is not traced to the disc (subtree outlier)");
         assertNotified("Kinematics Engineer", "FrontBrakeDisc", "difference");
         assertNotified("Aerodynamics Engineer", "FrontBrakeDisc", "CFD");
         assertNotified("Thermodynamics Engineer", "FrontBrakeDiscHeatSource");
@@ -267,8 +272,10 @@ public class ReportScenarioTest extends KARaceIngTestBase {
         answerRemainingDialogsWithDefaults();
 
         addRequirement("ANF-R02", "The brake calipers must be two-piece instead of monobloc (cost, maintainability)");
-        assertNotified("Design Engineer", "New requirement ANF-R02", "Vitruvius cannot infer");
-        assertTrue(correspondingNames("prj.requirements", "ANF-R02", "requirement", "des.cad").contains("FrontBrakeCaliper"));
+        // subtree outlier: ANF-R02 is mapped to ProjectAndRequirements (the published target HydraulicBrakes is outside its
+        // subtree), so it does not trace to the caliper and the Design Engineer is not notified
+        assertEquals(List.of("ProjectAndRequirements"), featuresOf("prj.requirements", "ANF-R02"));
+        assertFalse(correspondingNames("prj.requirements", "ANF-R02", "requirement", "des.cad").contains("FrontBrakeCaliper"));
 
         change(List.of(CADDocument.class), view -> {
             CADDocument des = root(view, CADDocument.class, "DES");
@@ -455,12 +462,13 @@ public class ReportScenarioTest extends KARaceIngTestBase {
     public void reportScenario6IntegratedAbsBots() {
         answerRequirementMapping("ANF-R06", "BOTSSwitch", "The integration requirement concerns the brake over-travel switch device of the electrical design (and the ABS it is merged with).");
         // the integrated unit realises the brake over-travel switch (as the BOTS device did before)
-        answer("Existing feature", "[FCPR] The new Device IntegratedBrakeControlUnit")
+        // subtree outlier (2026-12-18, reverse subtree walk): the published target BOTSSwitch is not in the subtree of
+        // Sensors, the feature of the containing circuit BrakeSensors; mapped to the feature of the containing element
+        answer("Feature of the containing element", "[FCPR] The new Device IntegratedBrakeControlUnit")
                 .because("Variability Engineer ELEC: the integrated unit replaces two existing devices in every car; the merge is "
-                        + "an implementation change, not a new product choice.");
-        answer("BOTSSwitch", "[FCPR] To which existing feature should IntegratedBrakeControlUnit")
-                .because("The unit realises the ELEC feature of the brake over-travel switch, as the separate BOTS device did before "
-                        + "(an artefact realises only features of its own domain, 2026-12-14).");
+                        + "an implementation change, not a new product choice. Published target: BOTSSwitch (the unit realises "
+                        + "the ELEC feature of the brake over-travel switch, as the separate BOTS device did before); it lies "
+                        + "outside the subtree of Sensors, so the unit is mapped to Sensors (subtree outlier).");
         // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
         answerAlways("Features of the overlapping element IntegratedBrakeControlUnit (ELEC)", "[FCPR] The new Item ELEC-IntegratedBrakeControlUnit in the KA-RaceIng BOM model has no feature.").derived()
                 .because("Derived from the correspondences: ELEC-IntegratedBrakeControlUnit is the counterpart of IntegratedBrakeControlUnit (ELEC), whose features it realises.");
@@ -471,7 +479,9 @@ public class ReportScenarioTest extends KARaceIngTestBase {
         answerRemainingDialogsWithDefaults();
 
         addRequirement("ANF-R06", "ABS and brake over-travel switch shall be integrated into one brake system component");
-        assertNotified("Electrical Engineer", "New requirement ANF-R06", "BOTSSwitch");
+        // subtree outlier: ANF-R06 is mapped to ProjectAndRequirements (the published target BOTSSwitch is outside its
+        // subtree), so the owner of the BOTS device is not notified
+        assertEquals(List.of("ProjectAndRequirements"), featuresOf("prj.requirements", "ANF-R06"));
 
         change(List.of(ElectricalDesign.class), view -> {
             ElectricalDesign elec = root(view, ElectricalDesign.class);
@@ -499,10 +509,13 @@ public class ReportScenarioTest extends KARaceIngTestBase {
         });
         assertNotified("Simulation Engineer", "New block", "IntegratedBrakeControlUnit", "signal:BOTSState");
         assertTrue(correspondingNames("elec.electrical", "IntegratedBrakeControlUnit", "overlap", "sim.simulink").contains("IntegratedBrakeControlUnit"));
-        assertEquals(List.of("BOTSSwitch"), featuresOf("elec.electrical", "IntegratedBrakeControlUnit"));
-        assertTrue(correspondingNames("prj.requirements", "ANF-221", "requirement", "elec.electrical").contains("IntegratedBrakeControlUnit"),
-                "the BOTS requirements trace to the integrated unit");
-        assertNotNotified("Electrical Engineer", "Removing ShutdownCircuit/BOTSSwitch");
+        // subtree outlier: mapped to Sensors, the feature of the containing circuit (published target BOTSSwitch)
+        assertEquals(List.of("Sensors"), featuresOf("elec.electrical", "IntegratedBrakeControlUnit"));
+        // subtree outlier: the unit realises Sensors, not BOTSSwitch, so the BOTS requirements do not trace to it
+        assertFalse(correspondingNames("prj.requirements", "ANF-221", "requirement", "elec.electrical").contains("IntegratedBrakeControlUnit"),
+                "the BOTS requirements do not trace to the integrated unit (subtree outlier)");
+        // subtree outlier: the BOTS requirements still trace only to the removed switch, so its removal is reported
+        assertNotified("Electrical Engineer", "Removing ShutdownCircuit/BOTSSwitch", "violates");
         // the integrated unit is ordered like the sensors of the circuit, the items of the removed devices are deleted (1:1)
         readBom(bom -> {
             assertNotNull(find(bom, "ELEC-IntegratedBrakeControlUnit"));
@@ -612,7 +625,9 @@ public class ReportScenarioTest extends KARaceIngTestBase {
         answerRemainingDialogsWithDefaults();
 
         addRequirement("ANF-R09", "Brake pedal over-travel shall be detected and a warning shown to the driver");
-        assertNotified("Electrical Engineer", "New requirement ANF-R09", "BOTSSwitch");
+        // subtree outlier: ANF-R09 is mapped to ProjectAndRequirements (the published target BOTSSwitch is outside its
+        // subtree), so the owner of the BOTS device is not notified
+        assertEquals(List.of("ProjectAndRequirements"), featuresOf("prj.requirements", "ANF-R09"));
 
         change(List.of(ElectricalDesign.class), view -> ((Circuit) get(root(view, ElectricalDesign.class), "BrakeSensors")).getElements()
                 .add(device("BOTSTravelSensor", DeviceKind.SENSOR, "BTS-1", "PedalTravel", "bots_pedal_travel", "Warning", "bots_warning")));
