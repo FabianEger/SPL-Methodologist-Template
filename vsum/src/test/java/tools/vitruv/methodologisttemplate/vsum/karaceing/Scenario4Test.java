@@ -54,10 +54,13 @@ public class Scenario4Test extends KARaceIngTestBase {
     @Test
     @DisplayName("4.1-A Upright mass reduction dropped for the hydrogen car (KIN)")
     public void scenario41A() {
-        answer("Keep artefact and map it to Suspension", "[FCPR] The feature UprightMassReduction was removed")
+        answer("Keep artefact and map it to Suspension", "[FCPR] The feature UprightMassReduction was removed", "in the KIN model")
                 .because("Solution-space engineer KIN: the lightweight upright is still needed by the electric cars; only the "
                         + "mass-reduction option for the hydrogen car is dropped, so the part is kept and traced to kin.Suspension.");
         // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        // 2026-12-17: answers to the dialogs that no answer of the test covered in the run of 2026-12-17 (runs/after-1)
+        answerAlways("Delete artefact", "[FCPR] The feature UprightMassReduction was removed.", " in the PRJ model?").derived()
+                .because("Derived from the traces: the requirement ZIE-034 traces only the removed feature UprightMassReduction, so it is deleted.");
         answerAlways("Delete constraint", "[Constraint] The feature UprightMassReduction was removed.").determined()
                 .because("Determined: the constraint C062 names the removed feature and has no meaning any more; replacing the feature would change its intent.");
         answerRemainingDialogsWithDefaults();
@@ -78,10 +81,13 @@ public class Scenario4Test extends KARaceIngTestBase {
     @Test
     @DisplayName("4.1-B Tank integration into an existing car (DES)")
     public void scenario41B() {
-        answer("Keep artefact and map it to HydrogenStorageSystem", "[FCPR] The feature TankSystemIntegration was removed")
+        answer("Keep artefact and map it to HydrogenStorageSystem", "[FCPR] The feature TankSystemIntegration was removed", "in the DES model")
                 .because("Design Engineer: the adapter frame also carries the H2 storage system of the converted car CV2; deleting "
                         + "it would break CV2, so it is kept and traced to des.HydrogenStorageSystem.");
         // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        // 2026-12-17: answers to the dialogs that no answer of the test covered in the run of 2026-12-17 (runs/after-1)
+        answerAlways("Delete artefact", "[FCPR] The feature TankSystemIntegration was removed.", " in the PRJ model?").derived()
+                .because("Derived from the traces: the requirement ZIE-060 traces only the removed feature TankSystemIntegration, so it is deleted.");
         answerAlways("Delete constraint", "[Constraint] The feature TankSystemIntegration was removed.").determined()
                 .because("Determined: the constraint C016 names the removed feature and has no meaning any more; replacing the feature would change its intent.");
         answerRemainingDialogsWithDefaults();
@@ -236,6 +242,10 @@ public class Scenario4Test extends KARaceIngTestBase {
                 .because("Crash Structure Engineer: the 2019 harness brackets and bracing joints are only needed for the retired rule "
                         + "set.");
         // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
+        // 2026-12-17: answers to the dialogs that no answer of the test covered in the run of 2026-12-17 (runs/after-1)
+        answerAlways("Delete artefact", "[FCPR] The feature", "was removed", " in the PRJ model?").derived()
+                .because("Derived from the traces: the requirements of HarnessBracketDesign, LapBeltSeatOpening and MechanicallyAttachedBracing "
+                        + "(ANF-076 to ANF-087, ANF-174 to ANF-178, ANF-184) trace only the removed feature, so they are deleted.");
         answerAlways("Delete constraint", "[Constraint] The feature FS2019 was removed.").determined()
                 .because("Determined: the constraint C018 names the removed feature and has no meaning any more; replacing the feature would change its intent.");
         answerRemainingDialogsWithDefaults();

@@ -565,6 +565,23 @@ public abstract class KARaceIngTestBase {
                 .rule(elementName, false, "do you want to map the new feature " + feature + "?");
     }
 
+    /**
+     * Answers every matching dialog with the one of the given choices that it offers (2026-12-17). For dialogs with the
+     * same message in several domains, e.g. "Below which feature should the new group of the new feature X be created?"
+     * for a device and its Simulink block, whose choices come from different subtrees; a one-time answer would go to
+     * whichever of them comes first.
+     */
+    protected Decision answerAlwaysOneOf(List<String> choices, String... messageFragments) {
+        final boolean fallback = registeringFallback;
+        userInteraction.onMultipleChoiceSingleSelection(d -> matches(d.getMessage(), fallback, messageFragments)).always()
+                .respondWithChoiceMatching(choices::contains);
+        Decision decision = new Decision();
+        for (String choice : choices) {
+            decision.rule(choice, false, messageFragments);
+        }
+        return decision;
+    }
+
     /** Answers every matching dialog with its first choice; the label names that choice for the rationale. */
     protected Decision answerAlwaysFirst(String label, String... messageFragments) {
         final boolean fallback = registeringFallback;

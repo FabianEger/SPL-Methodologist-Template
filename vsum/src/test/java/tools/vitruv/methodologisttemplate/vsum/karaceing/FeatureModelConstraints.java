@@ -112,10 +112,31 @@ public final class FeatureModelConstraints {
         return check(vsum, List.of(FEATURE_REALISATION));
     }
 
+    /** nsURI of the metamodel of the older CAD tests (legacycad.ecore), whose package is also named "cad". */
+    private static final String LEGACY_CAD_NS_URI = "http://www.example.org/cad";
+
+    /**
+     * 2026-12-17: VitruvOCL (VsumWrapper) maps the packages of the global EPackage registry by their name, and the last
+     * one wins. Two packages are named "cad": the KA-RaceIng CAD metamodel and the one of the older CAD tests, registered
+     * once such a test has run. Which one won depended on the test order and the registry size, so the constraints over
+     * cad::DocumentObject failed to compile in some runs ("Unknown class 'DocumentObject' in metamodel 'cad'"). The
+     * older package is left out while VitruvOCL reads the registry and put back afterwards.
+     */
+    private static void registerWithoutLegacyCad(VirtualModel vsum) {
+        Object legacy = org.eclipse.emf.ecore.EPackage.Registry.INSTANCE.remove(LEGACY_CAD_NS_URI);
+        try {
+            VitruvOCL.registerVSUM(vsum);
+        } finally {
+            if (legacy != null) {
+                org.eclipse.emf.ecore.EPackage.Registry.INSTANCE.put(LEGACY_CAD_NS_URI, legacy);
+            }
+        }
+    }
+
     /** As above, with the given constraint files (e.g. the {@link ConstraintStore} of a test). */
     public static Report check(VirtualModel vsum, List<Path> files) {
         long start = System.currentTimeMillis();
-        VitruvOCL.registerVSUM(vsum);
+        registerWithoutLegacyCad(vsum);
         List<String> names = new ArrayList<>();
         List<String> notEvaluated = new ArrayList<>();
         List<Violation> violations = new ArrayList<>();
