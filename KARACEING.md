@@ -230,7 +230,10 @@ element; subtree(P) = P and all features below it. In all eight reverse FCPRs (`
 * First dialog: options `Feature of the containing element`, `Existing feature`, `New feature` (BOM and brake
   specification: with the `Features of the overlapping element ...` options before `Existing feature`, unchanged).
   The message says "to an existing feature below P" instead of "to another existing feature". `Existing feature` is
-  left out if subtree(P) has no candidate besides P (then the branches are chosen by label, not by index).
+  left out if subtree(P) has no candidate besides P (then the branches are chosen by label, not by index); the
+  message then ends "map it to P (the feature of its containing element E) or to a new feature below P?" (BOM and
+  brake specification: "map it to P (the feature of its containing element E), to the features of an overlapping
+  element, or to a new feature below P?").
 * `Existing feature` no longer shows one flat list. It walks down the tree from P (`mapArtefactToExistingFeature`,
   a loop in the routine; no util change). Each question offers, in this order: `<Current> (this feature)` (only below
   P and if the current feature is a candidate), the sub-features without candidate sub-features (`<Child>`), and the

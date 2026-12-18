@@ -86,11 +86,12 @@ routine proposeFeatureForArtefact(EObject artefact, EObject holder) {
         val eligible = candidates.filter[f | subtree.contains(f)].toList
         val choices = new java.util.ArrayList<String>
         choices.add("Feature of the containing element")
-        if (eligible.exists[f | f !== containing]) {
+        val offersExisting = eligible.exists[f | f !== containing]
+        if (offersExisting) {
             choices.add("Existing feature")
         }
         choices.add("New feature")
-        val choice = userInteractor.singleSelectionDialogBuilder.message("[FCPR] The new " + artefact.eClass().name + " " + KARaceIngUtil.nameOf(artefact) + " in the " + KARaceIngUtil.domainOf(artefact) + " model has no feature. Every artefact must correspond to a feature: map it to " + containing.name + " (the feature of its containing element " + KARaceIngUtil.nameOf(holder) + "), to an existing feature below " + containing.name + ", or to a new feature below " + containing.name + "?").
+        val choice = userInteractor.singleSelectionDialogBuilder.message("[FCPR] The new " + artefact.eClass().name + " " + KARaceIngUtil.nameOf(artefact) + " in the " + KARaceIngUtil.domainOf(artefact) + " model has no feature. Every artefact must correspond to a feature: map it to " + containing.name + " (the feature of its containing element " + KARaceIngUtil.nameOf(holder) + ")" + (if (offersExisting) ", to an existing feature below " + containing.name + ", or" else " or") + " to a new feature below " + containing.name + "?").
                         choices(choices).windowModality(WindowModality.MODAL).startInteraction
         val answer = if (choice >= 0 && choice < choices.size()) choices.get(choice) else ""
         if (choice == 0) {
