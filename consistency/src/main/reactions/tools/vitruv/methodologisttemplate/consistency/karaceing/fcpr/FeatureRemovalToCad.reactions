@@ -39,7 +39,8 @@ routine handleArtefactsOfRemovedFeature(uvl::Feature feature, uvl::Group group) 
         val realisations = retrieve many EObject corresponding to feature
     }
     update{
-        val artefacts = EMFUtil.filterByMetamodel(realisations, CadPackage.eINSTANCE)
+        // 2026-12-17: in a fixed order (the correspondences come from a HashSet; the order decided which artefacts were asked)
+        val artefacts = KARaceIngUtil.inStableOrder(EMFUtil.filterByMetamodel(realisations, CadPackage.eINSTANCE))
         for (artefact : artefacts) {
             removeCorrespondenceBetween(feature, artefact)
             if (KARaceIngUtil.isAlive(artefact)) {

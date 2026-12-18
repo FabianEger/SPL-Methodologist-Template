@@ -226,10 +226,17 @@ specifications in a `HashSet`, and "retrieve many" collects the corresponding el
 order of the rules, of the choices and of the dialogs from run to run. Now `InitialStateLoader` wraps every
 specification in `StableOrderSpecification` (hash code = position in `KARaceIngChangePropagationSpecifications`), so
 the rules react in list order; `KARaceIngUtil.alive` returns its elements sorted by model file and URI fragment, and the
-reverse FCPRs loop over the features of a removed artefact in that order (`KARaceIngUtil.inStableOrder`). The overlap
+reverse FCPRs loop over the features of a removed artefact in that order (`KARaceIngUtil.inStableOrder`), and so do
+the `FeatureRemovalTo*` FCPRs over the artefacts of a removed feature (only the order changes; in `runs/after-1`
+and `runs/after-3` they asked the same removal questions in another order, and in 4.3-A and 4.4-B a different number). The overlap
 rules still loop over some "retrieve many" results directly (left unchanged). The answers belong to the test cases:
 `answerRemainingDialogsWithDefaults()` only catches dialogs a test does not script, lists them in `unscripted.json`
 of the snapshot and on the console (`[unscripted dialog]`), and fails the test with `-Dkaraceing.strictAnswers=true`.
+The run of 2026-12-17 (`runs/after-1`) left 64 such dialogs in 10 tests; they are answered in the tests now, with
+fragments that name the model (for example `in the PRJ model?`), because a one-time answer to a message that two
+domains share went to whichever dialog came first (4.1-A, 4.1-B, 3.1-A). VitruvOCL maps the registered packages by
+name, and the package of the older CAD tests (`legacycad.ecore`) is also named `cad`; `FeatureModelConstraints`
+leaves it out while VitruvOCL reads the registry (it made `realisationOfTheInitialState` fail in one run).
 
 **New feature into an existing group (decision of Fabian, 2026-12-13).** In every reverse FCPR (`reverse/*ToFeatureModel`),
 the answer `New feature` is followed by a question `New group` / `Existing group` (only if there is a group to offer).

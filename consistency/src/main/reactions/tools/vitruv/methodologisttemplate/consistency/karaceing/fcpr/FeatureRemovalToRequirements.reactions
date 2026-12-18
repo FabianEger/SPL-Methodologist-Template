@@ -39,7 +39,8 @@ routine handleArtefactsOfRemovedFeature(uvl::Feature feature, uvl::Group group) 
         val realisations = retrieve many EObject corresponding to feature
     }
     update{
-        val artefacts = EMFUtil.filterByMetamodel(realisations, RequirementsPackage.eINSTANCE)
+        // 2026-12-17: in a fixed order (the correspondences come from a HashSet; the order decided which artefacts were asked)
+        val artefacts = KARaceIngUtil.inStableOrder(EMFUtil.filterByMetamodel(realisations, RequirementsPackage.eINSTANCE))
         for (artefact : artefacts) {
             // removes the link whatever its tag: the trace (tag "trace") of a feature outside PRJ and the mapping
             // link of a PRJ feature. The domain of the feature cannot be determined here: the removed subtree is

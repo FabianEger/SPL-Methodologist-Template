@@ -130,6 +130,11 @@ public class FeatureModelConstraintsTest extends KARaceIngTestBase {
     public void orGroupNeedsOneFeature() {
         answerNewElementForFeature("RimSizeTen", "Assembly");
         answerNewElementForFeature("RimSizeThirteen", "Assembly");
+        // 2026-12-17: answers to the dialogs that no answer of the test covered in the run of 2026-12-17 (runs/after-1)
+        answerAlways("Feature of the containing element", "[FCPR] The new Block RimSizeTen in the SIM model has no feature.").derived()
+                .because("Derived from the mapping: the block RimSizeTen is part of a block that realises VehicleDynamicsControl; the change introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Block RimSizeThirteen in the SIM model has no feature.").derived()
+                .because("Derived from the mapping: the block RimSizeThirteen is part of a block that realises VehicleDynamicsControl; the change introduces no feature of its own for it.");
         answerRemainingDialogsWithDefaults();
         // Wheels (selected in all cars) gets a new or-group; feature2config adds both features unselected
         changeFeatureModel(model -> addFeatures(model, "Wheels", "Or", "RimSizeTen", "RimSizeThirteen"));
@@ -152,6 +157,13 @@ public class FeatureModelConstraintsTest extends KARaceIngTestBase {
         answerNewElementForFeature("FrontCamera", "Assembly");
         answerNewElementForFeature("RearCamera", "Assembly");
         answerNewElementForFeature("SideCamera", "Assembly");
+        // 2026-12-17: answers to the dialogs that no answer of the test covered in the run of 2026-12-17 (runs/after-1)
+        answerAlways("Feature of the containing element", "[FCPR] The new Block FrontCamera in the SIM model has no feature.").derived()
+                .because("Derived from the mapping: the block FrontCamera is part of a block that realises VehicleDynamicsControl; the change introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Block RearCamera in the SIM model has no feature.").derived()
+                .because("Derived from the mapping: the block RearCamera is part of a block that realises VehicleDynamicsControl; the change introduces no feature of its own for it.");
+        answerAlways("Feature of the containing element", "[FCPR] The new Block SideCamera in the SIM model has no feature.").derived()
+                .because("Derived from the mapping: the block SideCamera is part of a block that realises VehicleDynamicsControl; the change introduces no feature of its own for it.");
         answerRemainingDialogsWithDefaults();
         // [2..2] cameras below Wheels (UVL group cardinality)
         changeFeatureModel(model -> {
@@ -176,7 +188,14 @@ public class FeatureModelConstraintsTest extends KARaceIngTestBase {
     @DisplayName("D1 and D2 detect deprecated features of a removed feature")
     public void deprecatedFeaturesAreDetected() {
         // BackfireProtection is selected in CV2 only (deprecated there, removed from EV3 and CV1); its constraint C039
-        // is deleted (default answer)
+        // is deleted
+        // 2026-12-17: answers to the dialogs that no answer of the test covered in the run of 2026-12-17 (runs/after-1)
+        answerAlways("Delete artefact", "[FCPR] The feature BackfireProtection was removed.", " in the PRJ model?").derived()
+                .because("Derived from the traces: the requirements ANF-982 to ANF-986, FUN-119 and FUN-120 trace only the removed feature BackfireProtection, so they are deleted.");
+        answerAlways("Keep artefact and map it to CombustionProcess", "[FCPR] The feature BackfireProtection was removed.", " in the THERMO model?").decision()
+                .because("Decision: the thermal artefacts BackfireProtection and BackfireReliefAnalysis realise only the removed feature, but they are work of the THERMO engineer, who decides on deleting them; until then they stay, mapped to the parent feature.");
+        answerAlways("Delete constraint", "[Constraint] The feature BackfireProtection was removed.").determined()
+                .because("Determined: the constraint C039 names the removed feature and has no meaning any more; replacing the feature would change its intent.");
         answerRemainingDialogsWithDefaults();
         changeFeatureModel(model -> removeFeature(model, "BackfireProtection"));
         assertRemovedFromConfigurations("BackfireProtection", "CV2");

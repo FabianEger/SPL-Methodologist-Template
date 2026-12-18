@@ -104,12 +104,17 @@ public class Scenario3Test extends KARaceIngTestBase {
         answer("New feature", "[FCPR] The new Device XPulseInverter in the ELEC model has no feature")
                 .because("Variability Engineer ELEC: the XPulse inverter is an alternative motor controller (ANF-608) that not "
                         + "every electric car gets; mapping it to elec.HighVoltage would put it into every car with an HV system.");
-        answer("New group", "[FCPR] Should the new feature XPulseInverter be added in a new group")
+        answer("New group", "[FCPR] Should the new feature XPulseInverter be added in a new group below HighVoltage")
                 .because("Variability Engineer ELEC: the groups below HighVoltage are mandatory parts of every HV system and the "
                         + "alternative of the enclosures; the inverter is none of them.");
-        answer("HighVoltage", "[FCPR] Below which feature should the new group of the new feature XPulseInverter")
+        // the same question comes for the SIM block (choices below TractionSystemControl), so it is answered by its choices
+        answerAlwaysOneOf(List.of("HighVoltage", "TractionSystemControl"), "[FCPR] Below which feature should the new group of the new feature XPulseInverter")
                 .because("Variability Engineer ELEC: the motor controller belongs to the HV system as a whole, not to one of its "
-                        + "parts such as the accumulator.");
+                        + "parts such as the accumulator. For the SIM block the group goes below the feature of its containing "
+                        + "element, TractionSystemControl.");
+        // 2026-12-17: answers to the dialogs that no answer of the test covered in the run of 2026-12-17 (runs/after-1)
+        answerAlways("New group", "[FCPR] Should the new feature XPulseInverter be added in a new group below TractionSystemControl").derived()
+                .because("Derived from the feature model: TractionSystemControl has no group of the kind the new feature XPulseInverter gets.");
         answer("Optional", "[FCPR] In which kind of group below HighVoltage should the new feature XPulseInverter")
                 .because("The old inverter stays a valid choice for existing cars, so the new inverter is optional.");
         // answers derived from the data of the V-SUM (2026-12-17, generated from the snapshots; see KARaceIngTestBase)
