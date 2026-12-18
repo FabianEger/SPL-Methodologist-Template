@@ -64,22 +64,30 @@ routine proposeFeatureForArtefact(EObject artefact, EObject holder) {
         }
         val containing = features.get(0)
         val partners = KARaceIngUtil.alive(overlapping)
+        // 2026-12-18 (reverse subtree walk, T1/T2): only features in the subtree of the containing element's feature are
+        // offered; "Existing feature" only if that subtree has an eligible feature besides the containing element's feature
+        val candidates = KARaceIngUtil.domainFirst(containing)
+        val subtree = KARaceIngUtil.featureAndDescendants(containing)
+        val eligible = candidates.filter[f | subtree.contains(f)].toList
         val choices = new java.util.ArrayList<String>
         choices.add("Feature of the containing element")
         for (p : partners) {
             choices.add("Features of the overlapping element " + KARaceIngUtil.nameOf(p) + " (" + KARaceIngUtil.domainOf(p) + ")")
         }
-        choices.add("Existing feature")
+        if (eligible.exists[f | f !== containing]) {
+            choices.add("Existing feature")
+        }
         choices.add("New feature")
         val overlapText = if (partners.isEmpty()) "" else " It overlaps with " + KARaceIngUtil.nameList(partners) + "."
-        val choice = userInteractor.singleSelectionDialogBuilder.message("[FCPR] The new " + artefact.eClass().name + " " + KARaceIngUtil.nameOf(artefact) + " in the " + KARaceIngUtil.domainOf(artefact) + " model has no feature." + overlapText + " Every artefact must correspond to a feature: map it to " + containing.name + " (the feature of its containing element " + KARaceIngUtil.nameOf(holder) + "), to the features of an overlapping element, to another existing feature, or to a new feature below " + containing.name + "?").
+        val choice = userInteractor.singleSelectionDialogBuilder.message("[FCPR] The new " + artefact.eClass().name + " " + KARaceIngUtil.nameOf(artefact) + " in the " + KARaceIngUtil.domainOf(artefact) + " model has no feature." + overlapText + " Every artefact must correspond to a feature: map it to " + containing.name + " (the feature of its containing element " + KARaceIngUtil.nameOf(holder) + "), to the features of an overlapping element, to an existing feature below " + containing.name + ", or to a new feature below " + containing.name + "?").
                         choices(choices).windowModality(WindowModality.MODAL).startInteraction
+        val answer = if (choice >= 0 && choice < choices.size()) choices.get(choice) else ""
         if (choice == 0) {
             System.out.println("Mapping " + KARaceIngUtil.nameOf(artefact) + " to the feature of its containing element " + containing.name)
             linkArtefactToFeature(containing, artefact)
         } else if (choice <= partners.size()) {
             mapArtefactToFeaturesOf(artefact, partners.get(choice - 1), containing)
-        } else if (choice == partners.size() + 1) {
+        } else if (answer == "Existing feature") {
             mapArtefactToExistingFeature(artefact, containing)
         } else {
             // 2026-12-13 (decision of Fabian): the new feature goes into an existing group or into a new group below a
@@ -137,19 +145,66 @@ routine mapArtefactToFeaturesOf(EObject artefact, EObject overlappingElement, uv
 }
 
 
+// 2026-12-18 (reverse subtree walk, T3): the answer "Existing feature" walks down the feature tree, starting at the feature
+// of the containing element (parentFeature). Each question offers the current feature (not at the start) and those of its
+// sub-features that can be chosen or have a feature below them that can be chosen; "(has sub-features)" leads to a
+// further question about that sub-feature.
 routine mapArtefactToExistingFeature(EObject artefact, uvl::Feature parentFeature) {
     update{
         // any feature can be chosen (an artefact may realise a feature of another role, e.g. an electrical BOTS
         // device realises des.BrakeOverTravelSwitch); the features of the artefact's own role are offered first
         val candidates = KARaceIngUtil.domainFirst(parentFeature)
-        val index = if (candidates.size() <= 1) candidates.size() - 1 else userInteractor.singleSelectionDialogBuilder.message("[FCPR] To which existing feature should " + KARaceIngUtil.nameOf(artefact) + " (" + KARaceIngUtil.domainOf(artefact) + ") be mapped?").
-                        choices(KARaceIngUtil.featureNames(candidates)).windowModality(WindowModality.MODAL).startInteraction
-        if (index < 0 || index >= candidates.size()) {
-            System.out.println("No feature selected: mapping " + KARaceIngUtil.nameOf(artefact) + " to " + parentFeature.name)
-            linkArtefactToFeature(parentFeature, artefact)
-            return
+        // T1: only candidates in the subtree of parentFeature
+        val subtree = KARaceIngUtil.featureAndDescendants(parentFeature)
+        val eligible = candidates.filter[f | subtree.contains(f)].toList
+        var Feature current = parentFeature
+        var path = parentFeature.name
+        while (current !== null) {
+            val node = current
+            val leaves = new java.util.ArrayList<Feature>
+            val inner = new java.util.ArrayList<Feature>
+            for (g : node.children) {
+                for (child : g.feature) {
+                    if (KARaceIngUtil.featureAndDescendants(child).drop(1).exists[f | eligible.contains(f)]) {
+                        inner.add(child)
+                    } else if (eligible.contains(child)) {
+                        leaves.add(child)
+                    }
+                }
+            }
+            val options = new java.util.ArrayList<String>
+            val targets = new java.util.ArrayList<Feature>
+            if (node !== parentFeature && eligible.contains(node)) {
+                options.add(node.name + " (this feature)")
+                targets.add(node)
+            }
+            for (child : leaves) {
+                options.add(child.name)
+                targets.add(child)
+            }
+            for (child : inner) {
+                options.add(child.name + " (has sub-features)")
+                targets.add(child)
+            }
+            val question = "[FCPR] To which existing feature should " + KARaceIngUtil.nameOf(artefact) + " (" + KARaceIngUtil.domainOf(artefact) + ") be mapped? Current feature: " + path + ". "
+                    + (if (node === parentFeature) "Choose one of its sub-features." else "Choose '" + node.name + " (this feature)' to map it here, or one of its sub-features.")
+                    + " A sub-feature marked '(has sub-features)' leads to a further question."
+            val index = if (options.size() <= 1) options.size() - 1 else userInteractor.singleSelectionDialogBuilder.message(question).
+                            choices(options).windowModality(WindowModality.MODAL).startInteraction
+            if (index < 0 || index >= options.size()) {
+                System.out.println("No feature selected: mapping " + KARaceIngUtil.nameOf(artefact) + " to " + parentFeature.name)
+                linkArtefactToFeature(parentFeature, artefact)
+                return
+            }
+            val chosen = targets.get(index)
+            if (index >= options.size() - inner.size()) {
+                current = chosen
+                path = path + " > " + chosen.name
+            } else {
+                linkArtefactToFeature(chosen, artefact)
+                current = null
+            }
         }
-        linkArtefactToFeature(candidates.get(index), artefact)
     }
 }
 
